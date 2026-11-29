@@ -187,7 +187,7 @@ but not on SWaT 2015.
   the AE false-alarm events rise from 6.7 to 10.7; the window AE stays at 0.91 ([docs/review_fixes.md](docs/review_fixes.md)). The blocks held out in that experiment are all from A10, none from A11.
 - **Selection on the test day.** The configuration and the hyper-parameters were chosen on A12, the signature classifier was written knowing its attacks (see the status note at the top).
 - **Leaks.** The attack catalogs contain durations but no clock times; three A12 attacks have a unique duration (#6 161 s, #7 331 s, #11 70 s).
-- **Security.** The LLM cannot change the detection, the category or the confidence, its text is validated and escaped, nothing is sent to an external API unless
+- **Security.** The LLM cannot change the detection or the category and can only lower the confidence (the evidence score caps it), its text is validated and escaped when the report is rendered, nothing is sent to an external API unless
   switched on, and the run state is JSON (no pickle). The rule layer has blind spots that an attacker could use: the 10-minute alarm latch, a calibration hour that is
   assumed to be normal, and communication gaps that raise no alarm. All of this is in [docs/threat_model.md](docs/threat_model.md).
 

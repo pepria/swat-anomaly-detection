@@ -12,7 +12,7 @@ summary: RESULTS_zh.md section 6.
 | The LLM cannot choose the category | `category` and `sources` are set by the rule-based classifier / the retriever and overwrite anything the model returns |
 | The confidence cannot be inflated | `calibrate_confidence` caps the reported confidence with an evidence score computed from the event |
 | The LLM never sees the ground truth | `ground_truth_eval_only` is removed before the event is explained |
-| The text of the LLM is data, not markup | `sanitize_llm_output` keeps only the fields of `docs/explanation.schema.json`, limits their length, escapes HTML and breaks markdown links and images, and falls back to `low` confidence for unknown values (tests in `tests/test_review_fixes.py`) |
+| The text of the LLM is data, not markup | `sanitize_llm_output` keeps only the fields of `docs/explanation.schema.json`, limits their length and stores the text as plain text; `to_markdown` escapes HTML and breaks markdown links and images when the report is rendered (`md_safe`); and falls back to `low` confidence for unknown values (tests in `tests/test_review_fixes.py`) |
 | Nothing leaves the machine by accident | the default back-end is the local template; `auto` uses Claude only if `ANTHROPIC_API_KEY` **and** `SWAT_ALLOW_EXTERNAL_LLM=1` are set; the Claude back-end prints a notice that the event is sent out |
 
 **Data leaving the plant.** The Claude back-end sends the anomaly event (tag names, values, signal features, rule hits) and knowledge-base excerpts to an
@@ -21,7 +21,7 @@ external API. For the public SWaT testbed this is harmless; in a real plant it i
 
 **Prompt injection.** The event text contains tag names and numbers produced by the pipeline, the knowledge base is ours, so there is no free text
 from an untrusted source in the prompt in this setting. If the prompt ever included operator comments or other free text, the checks above
-(category and confidence taken from rules, validated and escaped output) are what limits the damage, but an injected instruction could still distort the
+(category taken from rules, confidence capped by the evidence score, validated output escaped when rendered) are what limits the damage, but an injected instruction could still distort the
 wording of the summary.
 
 ## 2. Stored state

@@ -258,8 +258,10 @@ class TemplateBackend:
 
 # ----------------------------------------------------------------- output of an external model
 # The text of the LLM is data, not markup: keep only the expected fields with the expected types and
-# lengths, drop everything else, and neutralise HTML and markdown links so that a rendered report
-# cannot be used to inject content or links. The category and the sources are never taken from the LLM.
+# lengths and drop everything else. The text is stored as plain text (no escaping in the JSON);
+# HTML and markdown links are neutralised when the text is rendered (`md_safe` in `to_markdown`), so
+# that a rendered report cannot be used to inject content or links. The category and the sources are
+# never taken from the LLM.
 LLM_FIELDS = {"summary": ("str", 1500), "category_label": ("str", 300), "evidence": ("list", 12, 800),
               "similar_known_attacks": ("list", 5, 400), "recommended_checks": ("list", 8, 400),
               "confidence": ("conf",)}
@@ -268,9 +270,13 @@ _CTRL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
 
 def _clean_text(x, limit: int) -> str:
     t = _CTRL.sub("", str(x))
-    t = t.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-    t = t.replace("![", "! [").replace("](", "] (")                    # no markdown images or links
     return re.sub(r"[ \t]+", " ", t).strip()[:limit]
+
+
+def md_safe(x) -> str:
+    """Escape text for a markdown/HTML report: no HTML, no markdown images or links."""
+    t = str(x).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    return t.replace("![", "! [").replace("](", "] (")
 
 
 def sanitize_llm_output(obj, fallback_text: str = "") -> dict:
@@ -336,16 +342,18 @@ class ClaudeBackend:
 
 
 def to_markdown(ev: dict, ex: dict) -> str:
+    # the template text is written by this code; text from any other backend is escaped here
+    q = (lambda x: str(x)) if ex.get("backend", "template") == "template" else md_safe
     lines = [f"### {ev['event_id']}  ({ev['start'][11:19]} - {ev['end'][11:19]})", "",
-             ex["summary"], "", "**Evidence**"]
-    lines += [f"- {e}" for e in ex.get("evidence", [])]
+             q(ex["summary"]), "", "**Evidence**"]
+    lines += [f"- {q(e)}" for e in ex.get("evidence", [])]
     if ex.get("similar_known_attacks"):
-        lines += ["", "**Similar known attacks:** " + "; ".join(ex["similar_known_attacks"])]
+        lines += ["", "**Similar known attacks:** " + "; ".join(q(a) for a in ex["similar_known_attacks"])]
     if ex.get("pattern"):
-        lines += [f"**Matching pattern:** {ex['pattern']}"]
+        lines += [f"**Matching pattern:** {q(ex['pattern'])}"]
     if ex.get("relevant_invariants"):
-        lines += ["", "**Relevant physical rules**"] + [f"- {i}" for i in ex["relevant_invariants"]]
-    lines += ["", "**Recommended checks**"] + [f"- {c}" for c in ex.get("recommended_checks", [])]
+        lines += ["", "**Relevant physical rules**"] + [f"- {q(i)}" for i in ex["relevant_invariants"]]
+    lines += ["", "**Recommended checks**"] + [f"- {q(c)}" for c in ex.get("recommended_checks", [])]
     lines += ["", f"Confidence: {ex.get('confidence')}. Sources: {', '.join(ex.get('sources', []))}"]
     gt = ev.get("ground_truth_eval_only")
     if gt is not None:
