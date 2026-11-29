@@ -41,6 +41,8 @@ CATEGORIES = {
                      "relation between sensors broken replay correlation invariant"),
     "frozen_sensor": ("sensor frozen at a constant value (stuck sensor)",
                       "stuck frozen sensor constant value zero variance flat"),
+    "analyser_step": ("sudden step of a water-quality analyser (spoofed or faulty analyser)",
+                      "analyser AIT water quality spoofing sudden step jump high value chemical dosing"),
 }
 
 CHECKS = {
@@ -64,6 +66,9 @@ CHECKS = {
                          "Check the mass balance between inflow, outflow and level."],
     "frozen_sensor": ["Check whether the transmitter or its communication is frozen (a real process always moves a little).",
                       "Compare the frozen reading with physically related tags and put the loop in manual if it drives an actuator."],
+    "analyser_step": ["Compare the analyser with a manual sample or a second analyser of the same quantity.",
+                      "Check whether the dosing pumps (P201-P206) changed state; a real change in water quality needs a cause.",
+                      "Check PLC register writes for the analyser tag."],
     "multivariate": ["Check the physical invariants of the stage (actuator state vs flow).",
                      "Consider a replay attack if values look normal but disagree with actuators."],
 }
@@ -107,6 +112,12 @@ def classify(ev: dict) -> tuple[str, list[str]]:
         reasons.append(f"{r['tag'].split('.')[0]} stayed exactly at {r['frozen_value']} for longer than "
                        f"{r['limit_s']} s, longer than any flat run in normal operation")
         return "frozen_sensor", reasons
+    jumps = [r for r in new_rules if r["rule"] == "level_jump"]
+    if jumps:
+        r = jumps[0]
+        reasons.append(f"{r['tag'].split('.')[0]} moved away from its own {r['baseline_window_s']} s baseline by more than "
+                       f"{r['limit']} (observed {r['observed_min']} to {r['observed_max']}), a step larger than any in normal operation")
+        return "analyser_step", reasons
     acts = [t for t in top[:3] if t["kind"] == "actuator"]
     if len(acts) >= 2 or (acts and top[0]["kind"] == "actuator"):
         reasons.append("top contributors are actuators: " + ", ".join(t["tag"] for t in acts))
@@ -232,6 +243,10 @@ class TemplateBackend:
             elif r["rule"] == "stuck":
                 evidence.append(f"Rule: {r['tag'].split('.')[0]} stayed at exactly {r['frozen_value']} for longer than "
                                 f"{r['limit_s']} s (longer than any flat run in normal operation).")
+            elif r["rule"] == "level_jump":
+                evidence.append(f"Rule: {r['tag'].split('.')[0]} jumped away from its median of the previous "
+                                f"{r['baseline_window_s']} s by more than {r['limit']} (observed {r['observed_min']} to "
+                                f"{r['observed_max']}); slow drift is allowed, a sudden step is not.")
             else:
                 evidence.append(f"Rule: {r['tag'].split('.')[0]} left its normal range "
                                 f"{r['normal_range']} (observed {r['observed_min']} to {r['observed_max']}).")

@@ -57,11 +57,13 @@
         "type": "object",
         "required": ["rule", "tag"],
         "properties": {
-          "rule": {"type": "string", "enum": ["unseen_state", "out_of_range"]},
+          "rule": {"type": "string", "enum": ["unseen_state", "out_of_range", "stuck", "level_jump"]},
           "tag": {"type": "string"}, "kind": {"type": "string"}, "stage": {"type": "string"},
           "description": {"type": "string"}, "first_seen": {"type": "string"},
           "normal_values": {"type": "array"}, "observed_values": {"type": "array"},
           "normal_range": {"type": "array"}, "observed_min": {"type": "number"}, "observed_max": {"type": "number"},
+          "frozen_value": {"type": "number"}, "limit_s": {"type": "integer"},
+          "baseline_window_s": {"type": "integer"}, "limit": {"type": "number"},
           "already_active_before": {"type": "boolean", "description": "rule was already firing in the 30 s before the event (lingering, less informative)"},
           "signal": {"type": "object"}
         }
