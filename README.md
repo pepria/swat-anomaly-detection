@@ -128,7 +128,10 @@ exactly the same value for longer than both `stuck_s` seconds and its longest fl
 training, targets the frozen-sensor case that no model detects (RESULTS §3). It is off by
 default so the published numbers are unchanged. Rows of a communication gap (`_gap == 1`) are ignored by it. It was evaluated in
 [docs/stuck_rule_evaluation.md](docs/stuck_rule_evaluation.md): the frozen-sensor recall on the synthetic data rises from 0 to 0.17 and nothing changes on
-real A12. Enable it with `RuleMonitor(stuck_s=120)`,
+real A12. The settings of the optional rules chosen on A12 (`stuck_s=60`, `jump_w_s=300, jump_slack=2.0`, see
+[docs/rule_extensions_evaluation.md](docs/rule_extensions_evaluation.md)) were checked unchanged on SWaT 2015 ([docs/rule_extensions_2015_validation.md](docs/rule_extensions_2015_validation.md)):
+the level-jump rule raises the detected analyser attacks from 1 to 4 of 6 but adds 56 false-alarm events there.
+Enable the stuck rule with `RuleMonitor(stuck_s=120)`,
 `run(..., rule_kwargs={"stuck_s": 120})` or `python scripts/run_synthetic.py --stuck-rule 120`.
 
 **Evaluation.** Point level: AUC-ROC, AUC-PR, precision/recall/F1 at the calibrated threshold,

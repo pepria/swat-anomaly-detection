@@ -12,7 +12,7 @@ summary: RESULTS_zh.md section 6.
 | The LLM cannot choose the category | `category` and `sources` are set by the rule-based classifier / the retriever and overwrite anything the model returns |
 | The confidence cannot be inflated | `calibrate_confidence` caps the reported confidence with an evidence score computed from the event |
 | The LLM never sees the ground truth | `ground_truth_eval_only` is removed before the event is explained |
-| The text of the LLM is data, not markup | `sanitize_llm_output` keeps only the fields of `docs/explanation.schema.json`, limits their length and stores the text as plain text; `to_markdown` escapes HTML and breaks markdown links and images when the report is rendered (`md_safe`); and falls back to `low` confidence for unknown values (tests in `tests/test_review_fixes.py`) |
+| The text of the LLM is data, not markup | `sanitize_llm_output` keeps only the fields of `docs/explanation.schema.json`, limits their length and stores the text as plain text; `to_markdown` makes it harmless when the report is rendered (`md_safe`): one single line (no forged headings, list items or "Confidence:" lines), HTML escaped, every markdown special character escaped (so no inline or reference-style links, images or tables), URLs broken; unknown confidence values fall back to `low` (tests in `tests/test_review_fixes.py`, including a reference-style link and a forged "Recommended checks" section rendered with python-markdown) |
 | Nothing leaves the machine by accident | the default back-end is the local template; `auto` uses Claude only if `ANTHROPIC_API_KEY` **and** `SWAT_ALLOW_EXTERNAL_LLM=1` are set; the Claude back-end prints a notice that the event is sent out |
 
 **Data leaving the plant.** The Claude back-end sends the anomaly event (tag names, values, signal features, rule hits) and knowledge-base excerpts to an
@@ -42,10 +42,17 @@ These are properties of the design, not bugs; they do not change any published n
    not raise an alarm. A link that drops often is therefore not reported. (The frozen-sensor rule used to reset its count at a gap, so that a sensor
    frozen for 15 minutes with a 3 s dropout every 100 s produced no hit; the count now pauses instead, 0 -> 484 flagged rows in that test.) A
    "too many or too long gaps" alarm is still open.
-4. **Frozen sensors.** The frozen-sensor rule catches only a part of them (1 of 6 injected, `docs/stuck_rule_evaluation.md`); a plausible replay of earlier
-   values is not detected by any model.
-5. **Water-quality analysers (AIT)** are excluded from the models and from the range rule because they drift, so a spoofed AIT is missed (A12 attack 11).
-6. **Adaptive attacker.** All thresholds are fixed quantiles of normal scores; an attacker who knows them can stay below them (slow drift, in-range
+4. **Frozen sensors.** The optional frozen-sensor rule (off by default) catches only a part of them: 32 % of 171 injected freezes with the conservative setting
+   `stuck_s=60` on A12 (`docs/rule_extensions_evaluation.md`; 4 of 19 sensors are flat for more than an hour in training and cannot be monitored); a plausible
+   replay of earlier values is not detected by any model.
+5. **Water-quality analysers (AIT)** are excluded from the models and from the range rule because they drift. Without extra rules a spoofed AIT is missed (A12 attack 11).
+   The optional level-jump rule finds it, and on SWaT 2015 (settings unchanged) it raises the analyser attacks detected from 1 to 4 of 6, but with 56 extra false-alarm
+   events (`docs/rule_extensions_2015_validation.md`).
+6. **Blind spots of the level-jump rule.** The baseline is the median of the previous 300 s and the limit is 2 times the largest natural step in the training
+   data. A slow ramp whose change inside each window stays below the limit never fires; after a step that is then held, the baseline catches up after about 150 s
+   and the alarm ends (the event is already raised); steps of 5-10 % of the value are mostly missed (step recall 0.17-0.25 on A12). An attacker who knows the
+   window can stay below it.
+7. **Adaptive attacker.** All thresholds are fixed quantiles of normal scores; an attacker who knows them can stay below them (slow drift, in-range
    changes). In-range spoofing (A12 attack 6) is already missed by the detection layer.
 
 ## 4. Evaluation leaks that are not attacks but weaken the results
