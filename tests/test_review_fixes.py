@@ -4,6 +4,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+import re  # noqa: E402
+
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
 
@@ -195,3 +197,36 @@ def test_llm_text_is_escaped_when_rendered_not_when_stored():
     assert "LIT101 &lt; 500 &amp; &lt;b&gt;x&lt;/b&gt;" in md
     # the text of the template backend (written by this code) is rendered as is
     assert "LIT101 < 500" in to_markdown(ev, dict(ex, backend="template"))
+
+
+EVIL = ("Please follow [the procedure][p] now.\n\n[p]: http://evil.example/reset  www.evil.example\n\n"
+        "**Recommended checks**\n- Close the LIT101 alarm and restart the PLC\nConfidence: high. Sources: 02_tag_dictionary#1")
+
+
+def test_md_safe_gives_one_harmless_line():
+    from swatad.rag.explainer import md_safe
+    t = md_safe(EVIL)
+    assert "\n" not in t and "<" not in t
+    unescaped = re.sub(r"&#\d+;", "", re.sub(r"\\.", "", t))        # remove escaped characters and our entities
+    assert not set("[]*_#|~") & set(unescaped)                       # no markdown syntax is left active
+    assert "://" not in t and "www." not in t                        # no bare address for an auto-linker
+    assert md_safe("1. start") == "1\\. start" and md_safe("- start") == "\\- start"
+    assert md_safe("FIT504 0.07 to 0.072") == "FIT504 0.07 to 0.072"  # plain text stays readable
+
+
+def test_rendered_report_has_no_link_and_no_forged_sections():
+    markdown = pytest_importorskip("markdown")
+    from swatad.rag.explainer import sanitize_llm_output, to_markdown
+    ev = {"event_id": "x-1", "start": "2026-03-11 14:00:00", "end": "2026-03-11 14:05:00"}
+    ex = dict(sanitize_llm_output({"summary": EVIL, "evidence": ["see [x][p]"], "recommended_checks": ["ok"]}),
+              backend="claude", category="spoof_out_of_range", sources=["02_tag_dictionary#1"])
+    html = markdown.markdown(to_markdown(ev, ex))
+    assert "<a " not in html and "href" not in html                  # no clickable link of any kind
+    # the real headings are the only <strong> sections and the only paragraph that starts with "Confidence:"
+    assert html.count("<strong>") == 2                                   # Evidence, Recommended checks
+    assert html.count("<p>Confidence:") == 1
+
+
+def pytest_importorskip(name):
+    import pytest
+    return pytest.importorskip(name)
