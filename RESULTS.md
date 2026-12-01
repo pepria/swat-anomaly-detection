@@ -51,7 +51,11 @@ an alarm to *start* inside [attack start, attack end + 5 min].
    AUC rises to 0.95-0.96 and the median detection delay drops to 11-15 s.
 3. **Attack #11 (AIT402 spoof, 70 s at the end of the file) is missed by every configuration
    without AIT**, and AIT is excluded because it drifts. This is the explicit price of the
-   noAIT choice.
+   noAIT choice. The optional level-jump rule recovers it: each analyser is compared with its own
+   median of the previous 5 minutes (detrending), so drift is tolerated and the spoofed step is not.
+   It flags AIT402 6 s after the attack starts with no false alarm; with it, the rules alone find
+   11/11 and the window AE or the GMM plus rules detect all 11 attacks with the same false alarms
+   ([docs/rule_extensions_evaluation.md](docs/rule_extensions_evaluation.md); chosen on A12 itself).
 4. **Domain shift dominates.** With AIT features the A11-only models are unusable after
    re-calibration (GMM 24%, AE 42%, window AE 57%, LSTM-AE 76% FPR clean): water quality drifts
    between February and March. Adding A10 (Dec 2023, different regime) to training widens the
@@ -200,9 +204,11 @@ but not on SWaT 2015.
 2. ~~Get the 2015 attack list.~~ Done: 36 attacks are in the knowledge base and evaluated
    ([docs/swat2015_explanation_eval.md](docs/swat2015_explanation_eval.md)). Still open: the tag documentation and set points from iTrust.
 3. Frozen-sensor rule: implemented as an opt-in rule (`RuleMonitor(stuck_s=...)`), evaluated on the synthetic injections and on real A12
-   ([docs/stuck_rule_evaluation.md](docs/stuck_rule_evaluation.md)): it is safe (no extra alarm on A12, communication gaps ignored) but catches only 1 of
-   6 frozen injections with the current limit (1.2 x the longest flat run); a better limit is open. AIT detrending (to bring back attack #11)
-   is still open.
+   ([docs/stuck_rule_evaluation.md](docs/stuck_rule_evaluation.md)). A limit from a quantile of the flat runs was tried on 171 frozen-sensor
+   injections ([docs/rule_extensions_evaluation.md](docs/rule_extensions_evaluation.md)): it raises the recall from 0.32 to 0.50-0.59 but adds 3-32
+   false-alarm events on A12 (flow meters and LIT301 have long legitimate flat runs), so the longest run is kept. Still open: a limit that depends
+   on the process state (a flow meter may be flat while its pump is off). ~~AIT detrending (to bring back attack #11).~~ Done: optional
+   level-jump rule (`RuleMonitor(jump_w_s=300, jump_slack=2.0)`), #11 found with no false alarm.
 4. Sweep the window length (1-5 min) and the calibration window length for the threshold.
 5. ~~Retrieve known-attack chunks by the affected tags.~~ Done (stronger tag boost, tag ranges expanded);
    retrieving the two best generic patterns instead of one is still open (the pattern fits the injected type in only
