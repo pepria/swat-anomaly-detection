@@ -288,10 +288,29 @@ def _clean_text(x, limit: int) -> str:
     return re.sub(r"[ \t]+", " ", t).strip()[:limit]
 
 
+_MD_SPECIAL = re.compile(r"([\\`*_\[\]()#|~!])")
+_URL = re.compile(r"(?i)\b(https?|ftp)://")
+_WWW = re.compile(r"(?i)\bwww\.")
+
+
 def md_safe(x) -> str:
-    """Escape text for a markdown/HTML report: no HTML, no markdown images or links."""
-    t = str(x).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-    return t.replace("![", "! [").replace("](", "] (")
+    """Make text from an external model harmless in a markdown/HTML report.
+
+    * one line: no new paragraphs, headings, list items or "Confidence:" lines that imitate the structure of the report;
+    * HTML escaped;
+    * every markdown special character escaped, so no emphasis, no inline or reference-style links or images (a reference
+      definition ``[p]: url`` needs an unescaped bracket) and no table cells;
+    * a leading ``-``, ``+`` or ``1.`` is escaped (it would start a list);
+    * URLs and ``www.`` addresses are broken, because many renderers turn a bare address into a link."""
+    t = " ".join(str(x).split())
+    t = t.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    t = _MD_SPECIAL.sub(r"\\\1", t)
+    t = _URL.sub(lambda m: m.group(1) + ":&#47;&#47;", t)
+    t = _WWW.sub("www&#46;", t)
+    t = re.sub(r"^(\d+)([.)])(\s)", r"\1\\\2\3", t)      # "1. text" would start an ordered list
+    if t[:1] in "-+":
+        t = "\\" + t                                      # "- text" would start a list
+    return t
 
 
 def sanitize_llm_output(obj, fallback_text: str = "") -> dict:

@@ -1,0 +1,4 @@
+rules,attacks detected,analyser attacks detected,false-alarm events (4 days),alarm events,analysers monitored by the jump rule,jump-rule false-alarm events,jump hit rows,disabled at calibration
+published rules,17 / 36,1 / 6,104,131,0,0,0,-
+"+ level jump (300 s, 2.0)",21 / 36,4 / 6,147,184,9,56,13762,-
++ stuck (60 s) + level jump,22 / 36,4 / 6,150,200,9,56,13762,-

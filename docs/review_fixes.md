@@ -90,6 +90,17 @@ is not (0.72), and on SWaT 2015 the WinAE "high" confidence (1 attack among 7 ev
   the README were regenerated after these fixes (all A12 configurations and the SWaT 2015 setup with 3 seeds, the synthetic injections
   and the explanations of the main configuration).
 
+## Fourth review: pull request #7 (render-time escaping, rule extensions)
+
+| Point | Verdict | What was done |
+|---|---|---|
+| `md_safe` can be bypassed by a reference-style link (`[the procedure][p]` and a line `[p]: http://evil...`) and by forged report sections (newlines in the summary) | **correct, reproduced** with python-markdown: two clickable links to the attacker's address, "Recommended checks" and "Confidence:" twice | `md_safe` now makes the text one line, escapes every markdown special character and the HTML, breaks URLs and `www.` addresses, escapes a leading list marker; tests for both examples (0 links, one real "Confidence:" paragraph); the claim in `docs/threat_model.md` now matches the code |
+| the "11/11" result is tuned on the test day | correct (the document says so) | independent check on SWaT 2015 with unchanged settings (`docs/rule_extensions_2015_validation.md`): the level-jump rule raises the analyser attacks from 1 to 4 of 6, but adds 56 false-alarm events (A12: none), so the gain transfers, "no false alarm" does not |
+| `sweep_window.py` selects on A12 and its output is not committed | correct | noted as part of the selection-on-the-test-day limitation (README, RESULTS); not changed |
+| blind spots of the level-jump rule (slow ramp, held step) | correct | `docs/threat_model.md` section 3, item 6 |
+| the threat model is out of date (items 4 and 5) | correct | updated (frozen sensors 32 %, analysers and the level-jump rule) |
+| the benchmark numbers 0.73 and 6.7 do not match RESULTS (0.64, 3.3) | **not correct, for the second time**: `RESULTS.md` (main table) and `outputs/metrics_all.csv` give 0.73 (GMM event recall, 0.727) and 6.7 (AE false-alarm events, 6.667); 0.64 and 3.3 are the values before the regeneration of PR #5 | unchanged; checked again against `metrics_all.csv` |
+
 ## Third review: security and the second pull request
 
 | Point | Verdict | What was done |

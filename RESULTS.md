@@ -190,6 +190,9 @@ but not on SWaT 2015.
 - **Training data.** The results depend on it: with 16 hours of A10 left out of the training, the GMM event recall (calibration hour) falls from 0.73 to 0.42 and
   the AE false-alarm events rise from 6.7 to 10.7; the window AE stays at 0.91 ([docs/review_fixes.md](docs/review_fixes.md)). The blocks held out in that experiment are all from A10, none from A11.
 - **Selection on the test day.** The configuration and the hyper-parameters were chosen on A12, the signature classifier was written knowing its attacks (see the status note at the top).
+- **Rule extensions.** The optional level-jump and frozen-sensor rules were tuned on A12 ("all 11 attacks" is a result selected on the test day). Applied unchanged to SWaT 2015
+  they raise the analyser attacks detected by the rules from 1 to 4 of 6 but add 43 false-alarm events (56 from the jump rule alone, mostly AIT201), whereas on A12 they added none
+  ([docs/rule_extensions_2015_validation.md](docs/rule_extensions_2015_validation.md)).
 - **Leaks.** The attack catalogs contain durations but no clock times; three A12 attacks have a unique duration (#6 161 s, #7 331 s, #11 70 s).
 - **Security.** The LLM cannot change the detection or the category and can only lower the confidence (the evidence score caps it), its text is validated and escaped when the report is rendered, nothing is sent to an external API unless
   switched on, and the run state is JSON (no pickle). The rule layer has blind spots that an attacker could use: the 10-minute alarm latch, a calibration hour that is
