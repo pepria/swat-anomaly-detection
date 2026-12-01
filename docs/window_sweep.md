@@ -40,7 +40,7 @@ real training time (the computer slept during them).
 (model alone; "model+rules" is in the CSV.)
 
 - **20 minutes is too short**: the 99.5 % quantile of 1,200 seconds is set by a handful of samples, the threshold is too low and the false
-  alarms rise 2-9 times (WinAE 17.7 instead of 2).
+  alarms rise for every model (WinAE 17.7 instead of 2, GMM 18.7 instead of 6.7).
 - **40 and 60 minutes give the same result** for every model, so the threshold is not sensitive in that range.
 - **80 minutes reaches back to 09:10, into the morning start-up** that the project otherwise skips (`A12_SKIP_UNTIL`). The start-up
   transient raises the threshold so much that the window models detect only 4 of 11 attacks on their own. With the rules the recall stays

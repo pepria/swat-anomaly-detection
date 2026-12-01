@@ -211,7 +211,7 @@ but not on SWaT 2015.
    level-jump rule (`RuleMonitor(jump_w_s=300, jump_slack=2.0)`), #11 found with no false alarm.
 4. ~~Sweep the window length (1-5 min) and the calibration window length for the threshold.~~ Done ([docs/window_sweep.md](docs/window_sweep.md)):
    windows of 1-3 min are equivalent for the window AE (F1 0.87-0.88), 4-5 min lose attacks; a 40- or 60-min calibration window gives the same
-   threshold, 20 min doubles to quadruples the false alarms, 80 min reaches into the morning start-up and makes the models almost silent. The
+   threshold, 20 min raises the false alarms of every model (WinAE 2 -> 17.7), 80 min reaches into the morning start-up and makes the models almost silent. The
    published 2-min window and 60-min calibration hour are kept.
 5. ~~Retrieve known-attack chunks by the affected tags.~~ Done (stronger tag boost, tag ranges expanded);
    retrieving the two best generic patterns instead of one is still open (the pattern fits the injected type in only
