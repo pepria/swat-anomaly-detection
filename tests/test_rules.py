@@ -68,3 +68,62 @@ def test_stored_run_state_loads_from_json_and_still_works():
     df = make_recording()
     df["LIT101.Pv"] = 2000.0
     assert rules.hits(df)["LIT101.Pv"].all()
+
+def test_run_lengths_and_stuck_quantile(recording):
+    from swatad.rules import run_lengths
+    assert run_lengths(np.array([1, 1, 2, 2, 2, 1])).tolist() == [2, 3, 1]
+    assert run_lengths(np.array([])).size == 0
+    train = recording.copy()
+    col = train.columns.get_loc("LIT101.Pv")
+    for k in range(10):                       # many short flat runs of 20 s and one long one of 300 s
+        train.iloc[100 + 300 * k:120 + 300 * k, col] = float(train.iloc[100 + 300 * k, col])
+    train.iloc[3200:3500, col] = float(train.iloc[3200, col])
+    assert RuleMonitor(stuck_s=30).fit(train).stuck_limit["LIT101.Pv"] == 360          # 1.2 x the longest run
+    assert RuleMonitor(stuck_s=30, stuck_quantile=0.9).fit(train).stuck_limit["LIT101.Pv"] < 100
+    # the state round-trips through JSON
+    rm = RuleMonitor(stuck_s=30, stuck_quantile=0.9).fit(train)
+    assert RuleMonitor.from_dict(rm.to_dict()).stuck_quantile == 0.9
+
+
+def test_level_jump_rule_ignores_slow_drift_and_catches_a_step(recording):
+    train = recording.copy()
+    train["AIT201.Pv"] += np.linspace(0, 0.5, len(train)).astype("float32")      # slow analyser drift
+    assert "AIT201.Pv" not in RuleMonitor().fit(train).hits(train).columns         # off by default
+    rules = RuleMonitor(jump_w_s=300).fit(train)
+    assert "AIT201.Pv" in rules.jump_limit
+    test = make_recording(seed=1)
+    test["AIT201.Pv"] += 3.0 + np.linspace(0, 0.5, len(test)).astype("float32")  # other level, same slow drift
+    h = rules.hits(test)["AIT201.Pv"]
+    assert not h.any()                                                             # drift alone: no alarm
+    test.iloc[2000:2070, test.columns.get_loc("AIT201.Pv")] += 1.0                 # 70 s spoofed step
+    h = rules.hits(test)["AIT201.Pv"]
+    assert h.iloc[2000:2070].all() and not h.iloc[:2000].any() and not h.iloc[2100:].any()
+    d = rules.describe_hit("AIT201.Pv", test["AIT201.Pv"].values[2000:2070])
+    assert d["rule"] == "level_jump" and d["baseline_window_s"] == 300
+    # a gap (forward-filled values) is never reported
+    test2 = make_recording(seed=1)
+    test2.iloc[1000:1300, test2.columns.get_loc("_gap")] = 1
+    assert not rules.hits(test2)["AIT201.Pv"].iloc[1000:1300].any()
+    rm2 = RuleMonitor.from_dict(rules.to_dict())
+    assert rm2.jump_limit == rules.jump_limit and rm2.jump_w_s == 300
+
+
+def test_level_jump_baseline_restarts_between_concatenated_recordings():
+    import pandas as pd
+    from swatad.rules import level_jump
+    a = make_recording(n=1200, start="2026-02-19 10:00:00")
+    b = make_recording(n=1200, start="2023-12-01 10:00:00", seed=3)
+    b["AIT201.Pv"] += 5.0                                    # different level in the older recording
+    d = level_jump(pd.concat([a, b])["AIT201.Pv"], 300)
+    assert np.nanmax(np.abs(d)) < 0.1                        # the step between the recordings is not a jump
+    assert np.isnan(d[1200])                                 # the baseline restarts
+
+
+def test_explainer_handles_a_level_jump_hit():
+    from swatad.rag.explainer import TemplateBackend, classify
+    ev = {"event_id": "E", "start": "2026-03-11 17:00:00", "end": "2026-03-11 17:01:00", "model": "GMM",
+          "max_score_ratio": 1.2, "top_contributors": [], "duration_s": 70,
+          "rule_hits": [{"rule": "level_jump", "tag": "AIT402.Pv", "kind": "sensor", "baseline_window_s": 600,
+                         "limit": 2.1, "observed_min": 140.0, "observed_max": 200.0, "already_active_before": False}]}
+    category, reasons = classify(ev)
+    assert category == "analyser_step" and "AIT402" in reasons[0]

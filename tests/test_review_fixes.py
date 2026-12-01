@@ -170,7 +170,7 @@ def test_llm_output_is_validated_and_neutralised():
                                "evidence": ["a\nb", 3, None, "x" * 5000], "confidence": "HIGH!",
                                "category": "hacked", "sources": ["x"], "extra": "dropped"})
     assert set(out) == {"summary", "evidence", "confidence"}          # unknown fields and category/sources dropped
-    assert "<" not in out["summary"] and "](" not in out["summary"] and "![" not in out["summary"]
+    assert out["summary"].startswith("<script>")                       # stored as plain text, escaped when rendered
     assert out["confidence"] == "low"                                   # not one of low/medium/high
     assert out["evidence"][0] == "a b" and len(out["evidence"][-1]) <= 800
     assert sanitize_llm_output("not a dict", "plain text")["summary"] == "plain text"
@@ -182,3 +182,16 @@ def test_auto_backend_does_not_send_data_out_without_explicit_opt_in(monkeypatch
     monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-test")
     monkeypatch.delenv("SWAT_ALLOW_EXTERNAL_LLM", raising=False)
     assert Explainer(backend="auto").backend.name == "template"
+
+
+def test_llm_text_is_escaped_when_rendered_not_when_stored():
+    from swatad.rag.explainer import sanitize_llm_output, to_markdown
+    ev = {"event_id": "E1", "start": "2015-12-28 10:00:00", "end": "2015-12-28 10:05:00"}
+    ex = sanitize_llm_output({"summary": "LIT101 < 500 & <b>x</b> [a](http://evil)",
+                              "evidence": ["![i](http://e/p.png)"], "recommended_checks": ["<i>c</i>"]})
+    assert ex["summary"] == "LIT101 < 500 & <b>x</b> [a](http://evil)"   # the JSON keeps the plain text
+    md = to_markdown(ev, dict(ex, backend="claude"))
+    assert "<b>" not in md and "<i>" not in md and "](" not in md and "![" not in md
+    assert "LIT101 &lt; 500 &amp; &lt;b&gt;x&lt;/b&gt;" in md
+    # the text of the template backend (written by this code) is rendered as is
+    assert "LIT101 < 500" in to_markdown(ev, dict(ex, backend="template"))

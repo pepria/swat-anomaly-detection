@@ -130,6 +130,10 @@ default so the published numbers are unchanged. Rows of a communication gap (`_g
 [docs/stuck_rule_evaluation.md](docs/stuck_rule_evaluation.md): the frozen-sensor recall on the synthetic data rises from 0 to 0.17 and nothing changes on
 real A12. Enable it with `RuleMonitor(stuck_s=120)`,
 `run(..., rule_kwargs={"stuck_s": 120})` or `python scripts/run_synthetic.py --stuck-rule 120`.
+An optional fourth rule, (4) `level_jump`, watches the water-quality analysers (AIT*), which drift and are otherwise not monitored:
+the value is compared with its own median over the previous `jump_w_s` seconds, so slow drift is tolerated and a sudden step is not.
+With `RuleMonitor(jump_w_s=300, jump_slack=2.0)` it finds A12 attack #11 (AIT402) with no false alarm. Both optional rules are tuned on
+real A12 with `python scripts/eval_rule_extensions.py` ([docs/rule_extensions_evaluation.md](docs/rule_extensions_evaluation.md)).
 
 **Evaluation.** Point level: AUC-ROC, AUC-PR, precision/recall/F1 at the calibrated threshold,
 FPR on clean normal data (before the first attack). Event level: an attack counts as detected

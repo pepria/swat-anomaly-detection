@@ -41,6 +41,8 @@ CATEGORIES = {
                      "relation between sensors broken replay correlation invariant"),
     "frozen_sensor": ("sensor frozen at a constant value (stuck sensor)",
                       "stuck frozen sensor constant value zero variance flat"),
+    "analyser_step": ("sudden step of a water-quality analyser (spoofed or faulty analyser)",
+                      "analyser AIT water quality spoofing sudden step jump high value chemical dosing"),
 }
 
 CHECKS = {
@@ -64,6 +66,9 @@ CHECKS = {
                          "Check the mass balance between inflow, outflow and level."],
     "frozen_sensor": ["Check whether the transmitter or its communication is frozen (a real process always moves a little).",
                       "Compare the frozen reading with physically related tags and put the loop in manual if it drives an actuator."],
+    "analyser_step": ["Compare the analyser with a manual sample or a second analyser of the same quantity.",
+                      "Check whether the dosing pumps (P201-P206) changed state; a real change in water quality needs a cause.",
+                      "Check PLC register writes for the analyser tag."],
     "multivariate": ["Check the physical invariants of the stage (actuator state vs flow).",
                      "Consider a replay attack if values look normal but disagree with actuators."],
 }
@@ -107,6 +112,12 @@ def classify(ev: dict) -> tuple[str, list[str]]:
         reasons.append(f"{r['tag'].split('.')[0]} stayed exactly at {r['frozen_value']} for longer than "
                        f"{r['limit_s']} s, longer than any flat run in normal operation")
         return "frozen_sensor", reasons
+    jumps = [r for r in new_rules if r["rule"] == "level_jump"]
+    if jumps:
+        r = jumps[0]
+        reasons.append(f"{r['tag'].split('.')[0]} moved away from its own {r['baseline_window_s']} s baseline by more than "
+                       f"{r['limit']} (observed {r['observed_min']} to {r['observed_max']}), a step larger than any in normal operation")
+        return "analyser_step", reasons
     acts = [t for t in top[:3] if t["kind"] == "actuator"]
     if len(acts) >= 2 or (acts and top[0]["kind"] == "actuator"):
         reasons.append("top contributors are actuators: " + ", ".join(t["tag"] for t in acts))
@@ -232,6 +243,10 @@ class TemplateBackend:
             elif r["rule"] == "stuck":
                 evidence.append(f"Rule: {r['tag'].split('.')[0]} stayed at exactly {r['frozen_value']} for longer than "
                                 f"{r['limit_s']} s (longer than any flat run in normal operation).")
+            elif r["rule"] == "level_jump":
+                evidence.append(f"Rule: {r['tag'].split('.')[0]} jumped away from its median of the previous "
+                                f"{r['baseline_window_s']} s by more than {r['limit']} (observed {r['observed_min']} to "
+                                f"{r['observed_max']}); slow drift is allowed, a sudden step is not.")
             else:
                 evidence.append(f"Rule: {r['tag'].split('.')[0]} left its normal range "
                                 f"{r['normal_range']} (observed {r['observed_min']} to {r['observed_max']}).")
@@ -258,8 +273,10 @@ class TemplateBackend:
 
 # ----------------------------------------------------------------- output of an external model
 # The text of the LLM is data, not markup: keep only the expected fields with the expected types and
-# lengths, drop everything else, and neutralise HTML and markdown links so that a rendered report
-# cannot be used to inject content or links. The category and the sources are never taken from the LLM.
+# lengths and drop everything else. The text is stored as plain text (no escaping in the JSON);
+# HTML and markdown links are neutralised when the text is rendered (`md_safe` in `to_markdown`), so
+# that a rendered report cannot be used to inject content or links. The category and the sources are
+# never taken from the LLM.
 LLM_FIELDS = {"summary": ("str", 1500), "category_label": ("str", 300), "evidence": ("list", 12, 800),
               "similar_known_attacks": ("list", 5, 400), "recommended_checks": ("list", 8, 400),
               "confidence": ("conf",)}
@@ -268,9 +285,13 @@ _CTRL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
 
 def _clean_text(x, limit: int) -> str:
     t = _CTRL.sub("", str(x))
-    t = t.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-    t = t.replace("![", "! [").replace("](", "] (")                    # no markdown images or links
     return re.sub(r"[ \t]+", " ", t).strip()[:limit]
+
+
+def md_safe(x) -> str:
+    """Escape text for a markdown/HTML report: no HTML, no markdown images or links."""
+    t = str(x).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    return t.replace("![", "! [").replace("](", "] (")
 
 
 def sanitize_llm_output(obj, fallback_text: str = "") -> dict:
@@ -336,16 +357,18 @@ class ClaudeBackend:
 
 
 def to_markdown(ev: dict, ex: dict) -> str:
+    # the template text is written by this code; text from any other backend is escaped here
+    q = (lambda x: str(x)) if ex.get("backend", "template") == "template" else md_safe
     lines = [f"### {ev['event_id']}  ({ev['start'][11:19]} - {ev['end'][11:19]})", "",
-             ex["summary"], "", "**Evidence**"]
-    lines += [f"- {e}" for e in ex.get("evidence", [])]
+             q(ex["summary"]), "", "**Evidence**"]
+    lines += [f"- {q(e)}" for e in ex.get("evidence", [])]
     if ex.get("similar_known_attacks"):
-        lines += ["", "**Similar known attacks:** " + "; ".join(ex["similar_known_attacks"])]
+        lines += ["", "**Similar known attacks:** " + "; ".join(q(a) for a in ex["similar_known_attacks"])]
     if ex.get("pattern"):
-        lines += [f"**Matching pattern:** {ex['pattern']}"]
+        lines += [f"**Matching pattern:** {q(ex['pattern'])}"]
     if ex.get("relevant_invariants"):
-        lines += ["", "**Relevant physical rules**"] + [f"- {i}" for i in ex["relevant_invariants"]]
-    lines += ["", "**Recommended checks**"] + [f"- {c}" for c in ex.get("recommended_checks", [])]
+        lines += ["", "**Relevant physical rules**"] + [f"- {q(i)}" for i in ex["relevant_invariants"]]
+    lines += ["", "**Recommended checks**"] + [f"- {q(c)}" for c in ex.get("recommended_checks", [])]
     lines += ["", f"Confidence: {ex.get('confidence')}. Sources: {', '.join(ex.get('sources', []))}"]
     gt = ev.get("ground_truth_eval_only")
     if gt is not None:
