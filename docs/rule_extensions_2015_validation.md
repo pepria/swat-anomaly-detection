@@ -22,9 +22,11 @@ used; six of them target an analyser (#6 AIT202, #19 and #20 AIT504, #22 AIT502 
    alarm *starts* inside the window. On A12 it found its one attack (#11),
    so the A12 result was not a coincidence of one attack.
 2. **It is not free on 2015.** The jump rule alone raises 56 false-alarm events (13,762 flagged rows) in the 4 days, 43 more false-alarm events than the published
-   rules overall, almost all from **AIT201** (6,131 rows outside the attacks; then AIT502 597, AIT402 330, AIT504 200, AIT501 77, AIT202 22). On the 6.5 hours of A12 it had none. The reason
-   was not investigated (AIT201 is the conductivity after the NaCl dosing); the limit comes from the largest natural step of the training data, and the 2015 attack days
-   contain steps that are larger. "No false alarm" on A12 is therefore specific to that recording and should not be quoted as a general property.
+   rules overall, almost all from **AIT201** (6,131 rows outside the attacks; then AIT502 597, AIT402 330, AIT504 200, AIT501 77, AIT202 22). On the 6.5 hours of A12 it had none. Why AIT201
+   (the conductivity after the NaCl dosing): in the training week it is almost flat (252-273, the largest natural step in 5 minutes is 2.4, so the limit is 4.8), whereas in the
+   attack file its level is different and moves much more (median 194 against 266, range 168-268, steps up to 39). It is a shift of the analyser between the two weeks, not an attack:
+   65 jump segments (median 95 s) on 5 days, mostly 31 Dec - 2 Jan, and 26 of them (40 %) follow a change of a dosing pump status in the preceding 5 minutes (19 % for random times),
+   so the dosing explains part of it, not all. "No false alarm" on A12 is therefore specific to that recording and should not be quoted as a general property.
 3. **The frozen-sensor rule adds one attack and 3 false-alarm events** on 2015 (22 against 21 attacks; 150 against 147 events).
 4. The conclusions "all 11 A12 attacks detected with the window AE or the GMM" and "no false alarm" are results of A12 only; the check on 2015 supports the
    detection gain of the level-jump rule and contradicts the "free" part.

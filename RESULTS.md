@@ -53,9 +53,11 @@ an alarm to *start* inside [attack start, attack end + 5 min].
    without AIT**, and AIT is excluded because it drifts. This is the explicit price of the
    noAIT choice. The optional level-jump rule recovers it: each analyser is compared with its own
    median of the previous 5 minutes (detrending), so drift is tolerated and the spoofed step is not.
-   It flags AIT402 6 s after the attack starts with no false alarm; with it, the rules alone find
+   It flags AIT402 6 s after the attack starts, with no false alarm on A12; with it, the rules alone find
    11/11 and the window AE or the GMM plus rules detect all 11 attacks with the same false alarms
-   ([docs/rule_extensions_evaluation.md](docs/rule_extensions_evaluation.md); chosen on A12 itself).
+   ([docs/rule_extensions_evaluation.md](docs/rule_extensions_evaluation.md)). **These A12 results are selected on the test day (parameters chosen on A12, one attack to judge the rule on).**
+   Applied unchanged to SWaT 2015 the rule raises the analyser attacks found by the rules from 1 to 4 of 6 but adds 56 false-alarm events in 4 days, so it is not free
+   ([docs/rule_extensions_2015_validation.md](docs/rule_extensions_2015_validation.md)).
 4. **Domain shift dominates.** With AIT features the A11-only models are unusable after
    re-calibration (GMM 24%, AE 42%, window AE 57%, LSTM-AE 76% FPR clean): water quality drifts
    between February and March. Adding A10 (Dec 2023, different regime) to training widens the
@@ -139,8 +141,9 @@ features (root-cause localisation, checks the input given to the explainer).
 
 - A **stuck/frozen** sensor is invisible to every model when the frozen value is plausible:
   each sample is normal and the window is short. A dedicated "zero variance for N minutes"
-  rule would be the natural fix. It is implemented as an opt-in rule; switched on (120 s) it raises the frozen-sensor recall from 0 to 0.17
-  (IForest 0.33 -> 0.50) and adds no false alarm on real A12 ([docs/stuck_rule_evaluation.md](docs/stuck_rule_evaluation.md)).
+  rule would be the natural fix. It is implemented as an opt-in rule. First setting (`stuck_s=120`): synthetic frozen-sensor recall 0 -> 0.17 (IForest 0.33 -> 0.50)
+  ([docs/stuck_rule_evaluation.md](docs/stuck_rule_evaluation.md)). After tuning on A12 the recommended setting is `stuck_s=60` with the longest flat run: it catches 32 % of 171 injected
+  freezes and adds no false alarm on A12 ([docs/rule_extensions_evaluation.md](docs/rule_extensions_evaluation.md)).
 - **Replay** is hard for all models (<= 0.5), as expected: values and dynamics are normal.
 - The window AE has no false alarm on the clean part and the best recall on noise and bias; the point AE has
   the highest overall recall but 17 false-alarm events; the LSTM-AE localises the injected tag best (hit@1 0.73).
@@ -211,7 +214,7 @@ but not on SWaT 2015.
    injections ([docs/rule_extensions_evaluation.md](docs/rule_extensions_evaluation.md)): it raises the recall from 0.32 to 0.50-0.59 but adds 3-32
    false-alarm events on A12 (flow meters and LIT301 have long legitimate flat runs), so the longest run is kept. Still open: a limit that depends
    on the process state (a flow meter may be flat while its pump is off). ~~AIT detrending (to bring back attack #11).~~ Done: optional
-   level-jump rule (`RuleMonitor(jump_w_s=300, jump_slack=2.0)`), #11 found with no false alarm.
+   level-jump rule (`RuleMonitor(jump_w_s=300, jump_slack=2.0)`), #11 found without a false alarm on A12 (but 56 extra false-alarm events on SWaT 2015 with the same settings).
 4. ~~Sweep the window length (1-5 min) and the calibration window length for the threshold.~~ Done ([docs/window_sweep.md](docs/window_sweep.md)):
    windows of 1-3 min are equivalent for the window AE (F1 0.87-0.88), 4-5 min lose attacks; a 40- or 60-min calibration window gives the same
    threshold, 20 min raises the false alarms of every model (WinAE 2 -> 17.7), 80 min reaches into the morning start-up and makes the models almost silent. The

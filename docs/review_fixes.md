@@ -90,6 +90,18 @@ is not (0.72), and on SWaT 2015 the WinAE "high" confidence (1 attack among 7 ev
   the README were regenerated after these fixes (all A12 configurations and the SWaT 2015 setup with 3 seeds, the synthetic injections
   and the explanations of the main configuration).
 
+## Fifth review: consistency after PR #8
+
+| Point | Verdict | What was done |
+|---|---|---|
+| README and RESULTS still say "with no false alarm" for the level-jump rule (README 138, RESULTS 56-57 and 214) although the 2015 check adds 56 false-alarm events | **correct** | the statements now say "on A12" and point to the 2015 check; RESULTS (en/zh), README, `docs/rule_extensions_evaluation.md` and `docs/stuck_rule_evaluation.md` agree |
+| the frozen-sensor numbers exist in two versions (120 s, 0 -> 0.17 against 60 s, 32 %) | correct (two different experiments, the second one is the tuned setting) | README and RESULTS give both and name the recommended setting (`stuck_s=60`, longest flat run); the examples use 60 |
+| `scripts/eval_jump_2015.py` writes the per-tag file to `outputs/jump_2015_rows_by_tag.csv`, the repository has `outputs/jump_2015/rows_by_tag.csv` | **correct** | the script writes to `outputs/jump_2015/`; a rerun gives a file identical to the committed one |
+| `md_safe` does not touch `@`, GitHub turns `admin@evil.example` into a mailto link | correct, low priority | `@` is escaped; test added |
+| the reason of the AIT201 false alarms was not investigated | correct | investigated (`docs/rule_extensions_2015_validation.md`): the analyser is almost flat in the training week (largest step in 5 min 2.4, limit 4.8) and its level and movement differ in the attack week (median 194 against 266, steps up to 39); 26 of 65 jump segments (40 %) follow a dosing-pump change (19 % at random), so the dosing explains part of it |
+| design trade-offs already documented (selection on the test day, latch, calibration, sensitivity to the training data, onset rule) | agreed | nothing to change; they are listed in `docs/threat_model.md` and in the limitations |
+| branches, a release tag, a statement on the use of AI | partly done | own merged branches deleted; the tag and the statement are for the team to decide (below in the hand-over notes, not committed) |
+
 ## Fourth review: pull request #7 (render-time escaping, rule extensions)
 
 | Point | Verdict | What was done |

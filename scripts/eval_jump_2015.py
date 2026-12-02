@@ -9,7 +9,7 @@ the settings are applied here **as they are**: the 2015 normal data is the train
     python scripts/eval_jump_2015.py <List_of_attacks_Final.xlsx>
 
 Rules only (no model), event level: an attack counts as detected if an alarm starts in [start, end + 5 min]. Writes
-outputs/jump_2015/{per_attack.csv,summary.csv}.
+outputs/jump_2015/{per_attack.csv,summary.csv,rows_by_tag.csv}.
 """
 import re
 import sys
@@ -52,6 +52,7 @@ VARIANTS = {"published rules": {},
             "+ level jump (300 s, 2.0)": {"jump_w_s": 300, "jump_slack": 2.0},
             "+ stuck (60 s) + level jump": {"stuck_s": 60, "jump_w_s": 300, "jump_slack": 2.0}}
 
+(Path(C.OUT_DIR) / "jump_2015").mkdir(parents=True, exist_ok=True)
 per_attack, summary = [], []
 for name, kw in VARIANTS.items():
     rm = RuleMonitor(**kw).fit(train).calibrate(S.calib_df[S.calib_mask])
@@ -77,7 +78,7 @@ for name, kw in VARIANTS.items():
         for a0, a1, _, _ in attacks.values():
             outside &= ~((test.index >= a0) & (test.index <= a1 + TOL))
         by_tag = pd.Series({c: int((hits[c].values & outside).sum()) for c in jump_cols}).sort_values(ascending=False)
-        by_tag.rename("jump hit rows outside the attacks").to_csv(Path(C.OUT_DIR) / "jump_2015_rows_by_tag.csv")
+        by_tag.rename("jump hit rows outside the attacks").to_csv(Path(C.OUT_DIR) / "jump_2015" / "rows_by_tag.csv")
         print("jump hit rows outside the attacks, by analyser:", by_tag.to_dict())
     summary.append({"rules": name, "attacks detected": f"{sum(det.values())} / {len(det)}",
                     "analyser attacks detected": f"{sum(det[a] for a in ait)} / {len(ait)}",
