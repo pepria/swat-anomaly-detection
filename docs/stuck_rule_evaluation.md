@@ -1,5 +1,8 @@
 # Frozen-sensor rule: evaluation
 
+> First evaluation, with `stuck_s = 120`. The limit was tuned afterwards on A12 (`docs/rule_extensions_evaluation.md`): the recommended setting is `stuck_s = 60`
+> with the longest flat run of the training data (32 % of 171 injected freezes, no false alarm on A12). "No false alarms" below refers to A12.
+
 The optional rule `RuleMonitor(stuck_s=...)` (off by default) flags a continuous sensor that keeps exactly the same value for longer than
 `stuck_s` seconds and longer than 1.2 times its longest flat run in the training data. It targets the case that no model detects
 (RESULTS section 3). It was evaluated with `stuck_s = 120` on the synthetic injections and on the real A12 recording.
@@ -41,6 +44,6 @@ one seed, one attack).
 
 ## Conclusion
 
-The rule is safe to enable on A12 (no false alarms) and detects some frozen sensors, but with the current limit it misses most of them. It cannot
+The rule is safe to enable on A12 (no false alarms there; it was not run on SWaT 2015 in this evaluation, the later check in `rule_extensions_2015_validation.md` adds 3 false-alarm events) and detects some frozen sensors, but with the current limit it misses most of them. It cannot
 be validated on real frozen sensors, because A12 has none inside the normal range. Possible improvements: a limit from a high quantile of the flat runs
 instead of 1.2 x the maximum, a per-tag minimum (for example 3 times the sampling resolution), and merging with the range rule.

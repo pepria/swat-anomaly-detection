@@ -31,7 +31,7 @@ fires on the normal calibration hour is disabled.
 (Full table: `outputs/rule_extensions/jump_sweep.csv`. Step injections: 70 s steps of 2, 5 or 10 % of the tag median at three random
 times on the clean part of A12, 10:35-13:15; the 2 % steps are never detected.)
 
-- **#11 is detected 6 s after it starts, by the attacked tag, with no false alarm** in every setting except the longest baseline with a
+- **#11 is detected 6 s after it starts, by the attacked tag, with no false alarm on A12** (on SWaT 2015 the same settings add 56 false-alarm events, see [rule_extensions_2015_validation.md](rule_extensions_2015_validation.md)) in every setting except the longest baseline with a
   high slack. No AIT tag is disabled by the calibration hour, and no AIT alarm is raised anywhere outside the attacks.
 - **The rule is not sensitive.** The limit is set by the largest natural step in about 120 hours of training, so a step of 5-10 % of the
   value is usually missed. #11 is found because it is a large spoof. Chosen: 300 s, slack 2.0 (the most conservative setting that
@@ -60,7 +60,7 @@ lengths instead (`stuck_quantile`). For every continuous non-AIT sensor (19), th
   FIT501-504, from LIT301 and DPIT301: these tags have long, legitimate flat runs (for example a flow that stays at the same reading while
   a pump is off). Lower quantiles also make the calibration hour disable more tags (up to 9 of 19), which then cannot alarm at all, and one
   attack is lost at 0.99.
-- **Kept: the longest run (quantile 1.0) with `stuck_s = 60`.** It adds no false alarm and catches 32 % of the frozen injections (16 % of the
+- **Kept: the longest run (quantile 1.0) with `stuck_s = 60`.** It adds no false alarm on A12 and catches 32 % of the frozen injections (16 % of the
   2-minute ones); 4 of the 19 sensors are flat for longer than an hour in training and cannot be monitored this way. A better frozen-sensor
   rule needs the process state (a flow meter is allowed to be flat when its pump is off), which is left open.
 

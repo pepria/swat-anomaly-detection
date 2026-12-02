@@ -127,16 +127,16 @@ alarms for 10 minutes and is then considered acknowledged. An optional third rul
 exactly the same value for longer than both `stuck_s` seconds and its longest flat run in
 training, targets the frozen-sensor case that no model detects (RESULTS §3). It is off by
 default so the published numbers are unchanged. Rows of a communication gap (`_gap == 1`) are ignored by it. It was evaluated in
-[docs/stuck_rule_evaluation.md](docs/stuck_rule_evaluation.md): the frozen-sensor recall on the synthetic data rises from 0 to 0.17 and nothing changes on
-real A12. The settings of the optional rules chosen on A12 (`stuck_s=60`, `jump_w_s=300, jump_slack=2.0`, see
-[docs/rule_extensions_evaluation.md](docs/rule_extensions_evaluation.md)) were checked unchanged on SWaT 2015 ([docs/rule_extensions_2015_validation.md](docs/rule_extensions_2015_validation.md)):
-the level-jump rule raises the detected analyser attacks from 1 to 4 of 6 but adds 56 false-alarm events there.
-Enable the stuck rule with `RuleMonitor(stuck_s=120)`,
-`run(..., rule_kwargs={"stuck_s": 120})` or `python scripts/run_synthetic.py --stuck-rule 120`.
+[docs/stuck_rule_evaluation.md](docs/stuck_rule_evaluation.md) (first setting, `stuck_s=120`: synthetic frozen-sensor recall 0 -> 0.17, no change on real A12) and then tuned on A12
+([docs/rule_extensions_evaluation.md](docs/rule_extensions_evaluation.md)): **recommended `stuck_s=60` with the longest flat run of the training data**, which catches 32 % of 171 injected freezes and
+adds no false alarm on A12 (a lower limit adds false alarms). Enable it with `RuleMonitor(stuck_s=60)`,
+`run(..., rule_kwargs={"stuck_s": 60})` or `python scripts/run_synthetic.py --stuck-rule 60`.
 An optional fourth rule, (4) `level_jump`, watches the water-quality analysers (AIT*), which drift and are otherwise not monitored:
 the value is compared with its own median over the previous `jump_w_s` seconds, so slow drift is tolerated and a sudden step is not.
-With `RuleMonitor(jump_w_s=300, jump_slack=2.0)` it finds A12 attack #11 (AIT402) with no false alarm. Both optional rules are tuned on
-real A12 with `python scripts/eval_rule_extensions.py` ([docs/rule_extensions_evaluation.md](docs/rule_extensions_evaluation.md)).
+With `RuleMonitor(jump_w_s=300, jump_slack=2.0)` it finds A12 attack #11 (AIT402) without a false alarm **on A12**. Both optional rules are tuned on
+real A12 with `python scripts/eval_rule_extensions.py` ([docs/rule_extensions_evaluation.md](docs/rule_extensions_evaluation.md)), so the A12 result is selected on the test day. Applied unchanged to
+SWaT 2015 ([docs/rule_extensions_2015_validation.md](docs/rule_extensions_2015_validation.md)) the level-jump rule raises the detected analyser attacks from 1 to 4 of 6 but adds 56 false-alarm
+events in 4 days (mostly AIT201, whose level differs between the two recordings), so it is **not free**.
 
 **Evaluation.** Point level: AUC-ROC, AUC-PR, precision/recall/F1 at the calibrated threshold,
 FPR on clean normal data (before the first attack). Event level: an attack counts as detected
