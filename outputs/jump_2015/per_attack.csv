@@ -1,0 +1,109 @@
+rules,attack,targets,action,detected,by_jump_rule
+published rules,1,MV101,Open MV-101,False,False
+published rules,2,P102,Turn on P-102,False,False
+published rules,3,LIT101,Increase by 1 mm every second,True,False
+published rules,4,MV504,Open MV-504,False,False
+published rules,6,AIT202,Set value of AIT-202  as 6,True,False
+published rules,7,LIT301,Water level increased above HH,False,False
+published rules,8,DPIT301,Set value of DPIT as >40kpa,False,False
+published rules,10,FIT401,Set value of FIT-401 as <0.7,False,False
+published rules,11,FIT401,Set value of FIT-401 as 0,False,False
+published rules,13,MV304,Close MV-304,False,False
+published rules,14,MV303,Do not let MV-303 open,False,False
+published rules,16,LIT301,Decrease water level by 1mm each second,True,False
+published rules,17,MV303,Do not let MV-303 open,True,False
+published rules,19,AIT504,Set value of AIT-504 to 16 uS/cm,False,False
+published rules,20,AIT504,Set value of AIT-504 to 255 uS/cm,False,False
+published rules,21,"LIT101,MV101",Keep MV-101 on countinuosly; Value of LIT-101 set as 700 mm,False,False
+published rules,22,"AIT502,P501,UV401",Stop UV-401; Value of AIT502 set as 150; Force P-501 to rema,False,False
+published rules,23,"DPIT301,MV302,P602",Value of DPIT-301 set to >0.4 bar; Keep MV-302 open; Keep P-,False,False
+published rules,24,"P203,P205",Turn of P-203 and P-205,True,False
+published rules,25,"LIT401,P401",Set value of LIT-401 as 1000; P402 is kept on,True,False
+published rules,26,"LIT301,P101",P-101 is turned on continuosly; Set value of LIT-301 as 801 ,False,False
+published rules,27,"LIT401,P302",Keep P-302 on contineoulsy; Value of  LIT401 set as 600 mm t,True,False
+published rules,28,P302,Close P-302,True,False
+published rules,29,"P201,P203,P205",Turn on P-201; Turn on P-203; Turn on P-205,False,False
+published rules,30,"LIT101,MV201,P101",Turn P-101 on continuously; Turn MV-101 on continuously; Set,True,False
+published rules,31,LIT401,Set LIT-401 to less than L,True,False
+published rules,32,LIT301,Set LIT-301 to above HH,True,False
+published rules,33,LIT101,Set LIT-101 to above H,True,False
+published rules,34,P101,Turn P-101 off,True,False
+published rules,35,"P101,P102",Turn P-101 off; Keep P-102 off,True,False
+published rules,36,LIT101,Set LIT-101 to less than LL,True,False
+published rules,37,"FIT502,P501",Close P-501; Set value of FIT-502 to 1.29  at 11:18:36,True,False
+published rules,38,"AIT402,AIT502",Set value of AIT402 as 260; Set value of AIT502 to 260,False,False
+published rules,39,"AIT502,FIT401",Set value of FIT-401 as 0.5; Set value of AIT-502 as 140 mV,False,False
+published rules,40,FIT401,Set value of FIT-401 as 0,False,False
+published rules,41,LIT301,decrease value by 0.5 mm per second,True,False
+"+ level jump (300 s, 2.0)",1,MV101,Open MV-101,False,False
+"+ level jump (300 s, 2.0)",2,P102,Turn on P-102,False,False
+"+ level jump (300 s, 2.0)",3,LIT101,Increase by 1 mm every second,True,False
+"+ level jump (300 s, 2.0)",4,MV504,Open MV-504,False,False
+"+ level jump (300 s, 2.0)",6,AIT202,Set value of AIT-202  as 6,True,True
+"+ level jump (300 s, 2.0)",7,LIT301,Water level increased above HH,False,False
+"+ level jump (300 s, 2.0)",8,DPIT301,Set value of DPIT as >40kpa,False,False
+"+ level jump (300 s, 2.0)",10,FIT401,Set value of FIT-401 as <0.7,False,True
+"+ level jump (300 s, 2.0)",11,FIT401,Set value of FIT-401 as 0,False,True
+"+ level jump (300 s, 2.0)",13,MV304,Close MV-304,False,False
+"+ level jump (300 s, 2.0)",14,MV303,Do not let MV-303 open,False,False
+"+ level jump (300 s, 2.0)",16,LIT301,Decrease water level by 1mm each second,True,False
+"+ level jump (300 s, 2.0)",17,MV303,Do not let MV-303 open,True,False
+"+ level jump (300 s, 2.0)",19,AIT504,Set value of AIT-504 to 16 uS/cm,True,True
+"+ level jump (300 s, 2.0)",20,AIT504,Set value of AIT-504 to 255 uS/cm,True,True
+"+ level jump (300 s, 2.0)",21,"LIT101,MV101",Keep MV-101 on countinuosly; Value of LIT-101 set as 700 mm,False,False
+"+ level jump (300 s, 2.0)",22,"AIT502,P501,UV401",Stop UV-401; Value of AIT502 set as 150; Force P-501 to rema,False,True
+"+ level jump (300 s, 2.0)",23,"DPIT301,MV302,P602",Value of DPIT-301 set to >0.4 bar; Keep MV-302 open; Keep P-,False,False
+"+ level jump (300 s, 2.0)",24,"P203,P205",Turn of P-203 and P-205,True,False
+"+ level jump (300 s, 2.0)",25,"LIT401,P401",Set value of LIT-401 as 1000; P402 is kept on,True,False
+"+ level jump (300 s, 2.0)",26,"LIT301,P101",P-101 is turned on continuosly; Set value of LIT-301 as 801 ,False,False
+"+ level jump (300 s, 2.0)",27,"LIT401,P302",Keep P-302 on contineoulsy; Value of  LIT401 set as 600 mm t,True,False
+"+ level jump (300 s, 2.0)",28,P302,Close P-302,True,True
+"+ level jump (300 s, 2.0)",29,"P201,P203,P205",Turn on P-201; Turn on P-203; Turn on P-205,True,True
+"+ level jump (300 s, 2.0)",30,"LIT101,MV201,P101",Turn P-101 on continuously; Turn MV-101 on continuously; Set,True,True
+"+ level jump (300 s, 2.0)",31,LIT401,Set LIT-401 to less than L,True,True
+"+ level jump (300 s, 2.0)",32,LIT301,Set LIT-301 to above HH,True,True
+"+ level jump (300 s, 2.0)",33,LIT101,Set LIT-101 to above H,True,False
+"+ level jump (300 s, 2.0)",34,P101,Turn P-101 off,True,False
+"+ level jump (300 s, 2.0)",35,"P101,P102",Turn P-101 off; Keep P-102 off,True,False
+"+ level jump (300 s, 2.0)",36,LIT101,Set LIT-101 to less than LL,True,True
+"+ level jump (300 s, 2.0)",37,"FIT502,P501",Close P-501; Set value of FIT-502 to 1.29  at 11:18:36,True,True
+"+ level jump (300 s, 2.0)",38,"AIT402,AIT502",Set value of AIT402 as 260; Set value of AIT502 to 260,True,True
+"+ level jump (300 s, 2.0)",39,"AIT502,FIT401",Set value of FIT-401 as 0.5; Set value of AIT-502 as 140 mV,False,True
+"+ level jump (300 s, 2.0)",40,FIT401,Set value of FIT-401 as 0,False,True
+"+ level jump (300 s, 2.0)",41,LIT301,decrease value by 0.5 mm per second,True,False
++ stuck (60 s) + level jump,1,MV101,Open MV-101,False,False
++ stuck (60 s) + level jump,2,P102,Turn on P-102,False,False
++ stuck (60 s) + level jump,3,LIT101,Increase by 1 mm every second,True,False
++ stuck (60 s) + level jump,4,MV504,Open MV-504,False,False
++ stuck (60 s) + level jump,6,AIT202,Set value of AIT-202  as 6,True,True
++ stuck (60 s) + level jump,7,LIT301,Water level increased above HH,False,False
++ stuck (60 s) + level jump,8,DPIT301,Set value of DPIT as >40kpa,False,False
++ stuck (60 s) + level jump,10,FIT401,Set value of FIT-401 as <0.7,False,True
++ stuck (60 s) + level jump,11,FIT401,Set value of FIT-401 as 0,False,True
++ stuck (60 s) + level jump,13,MV304,Close MV-304,False,False
++ stuck (60 s) + level jump,14,MV303,Do not let MV-303 open,False,False
++ stuck (60 s) + level jump,16,LIT301,Decrease water level by 1mm each second,True,False
++ stuck (60 s) + level jump,17,MV303,Do not let MV-303 open,True,False
++ stuck (60 s) + level jump,19,AIT504,Set value of AIT-504 to 16 uS/cm,True,True
++ stuck (60 s) + level jump,20,AIT504,Set value of AIT-504 to 255 uS/cm,True,True
++ stuck (60 s) + level jump,21,"LIT101,MV101",Keep MV-101 on countinuosly; Value of LIT-101 set as 700 mm,True,False
++ stuck (60 s) + level jump,22,"AIT502,P501,UV401",Stop UV-401; Value of AIT502 set as 150; Force P-501 to rema,False,True
++ stuck (60 s) + level jump,23,"DPIT301,MV302,P602",Value of DPIT-301 set to >0.4 bar; Keep MV-302 open; Keep P-,False,False
++ stuck (60 s) + level jump,24,"P203,P205",Turn of P-203 and P-205,True,False
++ stuck (60 s) + level jump,25,"LIT401,P401",Set value of LIT-401 as 1000; P402 is kept on,True,False
++ stuck (60 s) + level jump,26,"LIT301,P101",P-101 is turned on continuosly; Set value of LIT-301 as 801 ,False,False
++ stuck (60 s) + level jump,27,"LIT401,P302",Keep P-302 on contineoulsy; Value of  LIT401 set as 600 mm t,True,False
++ stuck (60 s) + level jump,28,P302,Close P-302,True,True
++ stuck (60 s) + level jump,29,"P201,P203,P205",Turn on P-201; Turn on P-203; Turn on P-205,True,True
++ stuck (60 s) + level jump,30,"LIT101,MV201,P101",Turn P-101 on continuously; Turn MV-101 on continuously; Set,True,True
++ stuck (60 s) + level jump,31,LIT401,Set LIT-401 to less than L,True,True
++ stuck (60 s) + level jump,32,LIT301,Set LIT-301 to above HH,True,True
++ stuck (60 s) + level jump,33,LIT101,Set LIT-101 to above H,True,False
++ stuck (60 s) + level jump,34,P101,Turn P-101 off,True,False
++ stuck (60 s) + level jump,35,"P101,P102",Turn P-101 off; Keep P-102 off,True,False
++ stuck (60 s) + level jump,36,LIT101,Set LIT-101 to less than LL,True,True
++ stuck (60 s) + level jump,37,"FIT502,P501",Close P-501; Set value of FIT-502 to 1.29  at 11:18:36,True,True
++ stuck (60 s) + level jump,38,"AIT402,AIT502",Set value of AIT402 as 260; Set value of AIT502 to 260,True,True
++ stuck (60 s) + level jump,39,"AIT502,FIT401",Set value of FIT-401 as 0.5; Set value of AIT-502 as 140 mV,False,True
++ stuck (60 s) + level jump,40,FIT401,Set value of FIT-401 as 0,False,True
++ stuck (60 s) + level jump,41,LIT301,decrease value by 0.5 mm per second,True,False

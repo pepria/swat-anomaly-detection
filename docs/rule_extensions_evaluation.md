@@ -77,5 +77,7 @@ extensions switched on (`outputs/rule_extensions/combined.csv`):
 | WinAE | 10 / 11, 3, 0.82 | **11 / 11**, 3, **0.87** |
 | LSTM-AE | 9 / 11, 3, 0.79 | 10 / 11, 3, 0.84 |
 
-Every model gains attack #11 and no model gets an extra false alarm. With the window AE or the GMM all 11 A12 attacks are detected. IForest,
+Every model gains attack #11 and no model gets an extra false alarm. With the window AE or the GMM all 11 A12 attacks are detected. This is a result selected on the
+test day (one attack to judge the level-jump rule on); the independent check on SWaT 2015 with unchanged settings is in
+[rule_extensions_2015_validation.md](rule_extensions_2015_validation.md): the detection gain transfers (analyser attacks 1 -> 4 of 6), the absence of false alarms does not (56 extra events). IForest,
 AE and LSTM-AE still miss attack #9 (DPIT301 spoof) with this seed.
