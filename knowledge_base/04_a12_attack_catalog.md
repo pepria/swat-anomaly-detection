@@ -1,9 +1,9 @@
 # Known attack catalog: SWaT.A12 (11 March 2026)
 
-From the iTrust A12 dataset information sheet (attack list), with the effects observed in the data (EDA report, section 4). The clock times of the attacks are deliberately not part of the knowledge base (they are in labels/A12_attack_list.csv), so that an explainer cannot identify an attack by the time of an event; only the durations are given.
+From the iTrust A12 dataset information sheet (attack list), with the effects observed in the data (EDA report, section 4). The clock times of the attacks are deliberately not part of the knowledge base (they are in labels/A12_attack_list.csv), so that an explainer cannot identify an attack by the time of an event; only the durations are given. The windows are the start and end times of the information sheet moved to the time of the recording (+24 min 50 s, end +40 s), found in an earlier exploratory analysis; only attack 7 deviates (it starts when P102 is switched on, 15:25:00 instead of 15:26:50).
 
 ## A12 attack 1: Stage 5 valve manipulation: MV503/504 open, MV501/502 close
-Targets: MV501-504. Category: actuator manipulation. Duration: 341 s. Observed effect: MV501-MV504 flip at the same time (MV503/504 open, MV501/502 close) for about 5 min; RO permeate is diverted, FIT502/PIT502 react. After this attack P401, P403 and UV401 stayed off for the rest of the day.
+Targets: MV501-504. Category: actuator manipulation. Duration: 341 s. Observed effect: MV501-MV504 flip at the same time (MV503/504 open, MV501/502 close) for about 5 min; RO permeate is diverted, FIT502/PIT502 react. After this attack the NaHSO3 dosing pump P403 stayed off for the rest of the day, while P401 and UV401 kept running (in normal operation the three switch together).
 
 ## A12 attack 2: Stage 1 flow disruption: MV101 open, P101 & P102 stop
 Targets: MV101, P101, P102. Category: actuator manipulation. Duration: 341 s. Observed effect: MV101 opens and P101 stops: raw water keeps entering T101 but is not transferred, LIT101 rises to about 960 mm (normal max about 830), overflow risk.
@@ -18,7 +18,7 @@ Targets: LIT101. Category: sensor spoofing out of range. Duration: 341 s. Observ
 Targets: MV501-504. Category: actuator manipulation. Duration: 341 s. Observed effect: Repeat of attack 1: MV501-MV504 flip together for about 5 min.
 
 ## A12 attack 6: Tank overflow via LIT101 spoofing (Schneider demo attack 01)
-Targets: LIT101. Category: sensor spoofing in range. Duration: 161 s. Observed effect: LIT101 is spoofed to fall by about 77 mm in 2 minutes while staying inside the normal range; only the rate of change and the inconsistency with MV101/P101 reveal it.
+Targets: LIT101. Category: sensor spoofing in range. Duration: 161 s. Observed effect: LIT101 is spoofed to fall slowly (about 50 mm in the first 2 minutes, about 73 mm over the whole window) while staying inside the normal range; only the rate of change and the inconsistency with MV101/P101 reveal it.
 
 ## A12 attack 7: Stage 2 parallel pump override: MV201 open, P101 & P102 run
 Targets: MV201, P101, P102. Category: standby equipment activation. Duration: 331 s. Observed effect: Standby pump P102 is started together with MV201 opening (parallel pump override); overlaps attack 6.

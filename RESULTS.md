@@ -69,8 +69,8 @@ an alarm to *start* inside [attack start, attack end + 5 min].
    models only because of a biased computation of the training threshold (see
    [docs/review_fixes.md](docs/review_fixes.md)); the window models are not more robust than the others.
 6. **Isolation Forest is the weakest baseline** (AUC 0.75, long delays), consistent with the EDA.
-7. **Evaluation caveat.** After attack #1 the dechlorination pumps P401/P403/UV401 stay off for
-   the rest of the day, so "normal" seconds between later attacks are not truly normal. That is
+7. **Evaluation caveat.** After attack #1 the NaHSO3 dosing pump P403 stays off for the rest of the day (P401 and UV401 keep running although the three normally switch together),
+   so "normal" seconds between later attacks are not truly normal. That is
    why FPR is reported on the clean pre-attack period and why event recall requires an alarm
    onset: with the common "any alarm overlaps the attack" rule LSTM-AE (A11 only) would get 0.94
    instead of 0.36 just by staying in alarm all afternoon.
@@ -169,15 +169,17 @@ Explanation quality on the 10 detected A12 attacks (window AE + rules):
 |---|---|
 | attacked tag among the top-3 model contributors | 0.70 |
 | attacked tag among top-3 contributors or new rule violations | 0.90 |
-| signature category correct (7 classes) | 0.70 |
-| correct A12 attack retrieved among top-2 known attacks | 0.90 |
+| signature category correct (9 classes) | 0.70 |
+| correct A12 attack retrieved among top-2 known attacks | 0.80 |
 | leave-one-out: top retrieved attack has the same category | 0.30 |
 
 The known-attack score is optimistic because the A12 catalog is in the knowledge base; the
 leave-one-out row (own entry removed) is the honest number. (Retrieval now boosts the attacked tags;
 this raised the known-attack score from 0.8 to 0.9 and lowered the leave-one-out score, see
 [docs/llm_vs_template_report.md](docs/llm_vs_template_report.md) section 8. The leave-one-out score moves by one
-attack when the networks are retrained: 0.3-0.5.) The signature classifier was
+attack when the networks are retrained: 0.3-0.5. After the description of attack 6 in the catalog was corrected
+(`docs/review_fixes.md`, source check of the knowledge base) the known-attack score of the window AE fell from 0.9 to 0.8: for the event that covers attacks 6 and 7 the
+top 2 now contain attack 4 instead of attack 6, two attacks with the same title; the GMM stays at 0.9.) The signature classifier was
 designed knowing the A12 attack types, so the synthetic localisation numbers above are the less
 biased test of the evidence the explainer receives: there the injected tag is in the top 3 / rule hits in
 97-100% of the detected cases ([docs/synthetic_explanation_eval.md](docs/synthetic_explanation_eval.md)). On SWaT 2015 it is
