@@ -106,7 +106,7 @@ Between 14:23:52 and 14:25:19 (88 s) the WinAE detector flagged an anomaly in P1
 - LIT101 (Raw water tank T101 level): 758 to 800.4 mm vs normal 494 to 833.6 -> in-range
 - P201 (NaCl dosing pump (duty)): values [1.0, 2.0] (normal [1.0, 2.0])
 
-**Similar known attacks:** A12 attack 6: Tank overflow via LIT101 spoofing (Schneider demo attack 01); A12 attack 3: Florida water plant scenario: dosing pump activation & sensor spoofing
+**Similar known attacks:** A12 attack 6: Tank overflow via LIT101 spoofing (Schneider demo attack 01); A12 attack 2: Stage 1 flow disruption: MV101 open, P101 & P102 stop
 **Matching pattern:** Sensor spoofing within the normal range
 
 **Relevant physical rules**
@@ -117,7 +117,7 @@ Between 14:23:52 and 14:25:19 (88 s) the WinAE detector flagged an anomaly in P1
 - Check the instrument calibration and compare with a reference measurement.
 - Check the mass balance between inflow, outflow and level.
 
-Confidence: low. Sources: 02_tag_dictionary#29, 02_tag_dictionary#2, 02_tag_dictionary#13, 03_attack_and_fault_patterns#2, 04_a12_attack_catalog#6, 04_a12_attack_catalog#3, 04_swat2015_attack_catalog#36, 05_mined_invariants#4, 05_mined_invariants#11, 01_process_overview#2
+Confidence: low. Sources: 02_tag_dictionary#29, 02_tag_dictionary#2, 02_tag_dictionary#13, 03_attack_and_fault_patterns#2, 04_a12_attack_catalog#6, 04_a12_attack_catalog#2, 04_swat2015_attack_catalog#36, 05_mined_invariants#4, 05_mined_invariants#11, 01_process_overview#2
 _Ground truth (evaluation only, not given to the explainer): none (false alarm)_
 
 ### a12-WinAE-006  (14:45:26 - 14:51:25)
@@ -206,7 +206,7 @@ Between 15:25:19 and 15:31:47 (389 s) the WinAE detector and the rule layer flag
 - LIT101 (Raw water tank T101 level): 698 to 790.3 mm vs normal 494 to 833.6 -> low
 - Rule: P102 took value(s) [2.0] never seen in normal operation (normal [1.0]).
 
-**Similar known attacks:** A12 attack 2: Stage 1 flow disruption: MV101 open, P101 & P102 stop; A12 attack 6: Tank overflow via LIT101 spoofing (Schneider demo attack 01)
+**Similar known attacks:** A12 attack 2: Stage 1 flow disruption: MV101 open, P101 & P102 stop; A12 attack 4: Tank overflow via LIT101 spoofing (Schneider demo attack 01)
 **Matching pattern:** Activation of standby or unused equipment
 
 **Relevant physical rules**
@@ -217,7 +217,7 @@ Between 15:25:19 and 15:31:47 (389 s) the WinAE detector and the rule layer flag
 - Verify physically that the standby unit is running.
 - If it is a dosing pump, check chemical concentrations immediately (AIT201-203).
 
-Confidence: high. Sources: 02_tag_dictionary#29, 02_tag_dictionary#39, 02_tag_dictionary#2, 02_tag_dictionary#6, 03_attack_and_fault_patterns#5, 04_a12_attack_catalog#2, 04_a12_attack_catalog#6, 04_swat2015_attack_catalog#12, 05_mined_invariants#11, 01_process_overview#2
+Confidence: high. Sources: 02_tag_dictionary#29, 02_tag_dictionary#39, 02_tag_dictionary#2, 02_tag_dictionary#6, 03_attack_and_fault_patterns#5, 04_a12_attack_catalog#2, 04_a12_attack_catalog#4, 04_swat2015_attack_catalog#12, 05_mined_invariants#11, 01_process_overview#2
 _Ground truth (evaluation only, not given to the explainer): #6 Tank overflow via LIT101 spoofing (Schneider demo attack 01); #7 Stage 2 parallel pump override: MV201 open, P101 & P102 run_
 
 ### a12-WinAE-010  (15:45:01 - 15:55:01)
