@@ -111,7 +111,7 @@ def run(setup: str = "a12", train_sets: str = "A11+A10", drop_ait: bool = True,
     em = S.eval_mask
     idx = S.test.index[em]
     # "clean" normal = evaluated rows before the first attack (later normal rows are
-    # contaminated by attack after-effects, e.g. P401/P403 stay off after A12 #1)
+    # contaminated by attack after-effects, e.g. the dosing pump P403 stays off after A12 #1)
     clean = (S.test.index[em] < S.events.start.min())
 
     # rule layer ------------------------------------------------------------

@@ -55,8 +55,9 @@ for c in cols:
 # ------------------------------------------------------------------ attack catalog
 OBS = {
     "1": ("actuator manipulation", "MV501-MV504 flip at the same time (MV503/504 open, MV501/502 close) "
-          "for about 5 min; RO permeate is diverted, FIT502/PIT502 react. After this attack P401, P403 "
-          "and UV401 stayed off for the rest of the day."),
+          "for about 5 min; RO permeate is diverted, FIT502/PIT502 react. After this attack the NaHSO3 dosing "
+          "pump P403 stayed off for the rest of the day, while P401 and UV401 kept running (in normal "
+          "operation the three switch together)."),
     "2": ("actuator manipulation", "MV101 opens and P101 stops: raw water keeps entering T101 but is not "
           "transferred, LIT101 rises to about 960 mm (normal max about 830), overflow risk."),
     "3": ("standby equipment activation", "Standby dosing pumps P202, P204 and P206 start (never on in "
@@ -65,8 +66,8 @@ OBS = {
     "4": ("sensor spoofing out of range", "LIT101 is frozen at 400 mm (below the normal minimum of about "
           "480 mm); the controller keeps MV101 open and the real level reaches about 980 mm: tank overflow."),
     "5": ("actuator manipulation", "Repeat of attack 1: MV501-MV504 flip together for about 5 min."),
-    "6": ("sensor spoofing in range", "LIT101 is spoofed to fall by about 77 mm in 2 minutes while staying "
-          "inside the normal range; only the rate of change and the inconsistency with MV101/P101 reveal it."),
+    "6": ("sensor spoofing in range", "LIT101 is spoofed to fall slowly (about 50 mm in the first 2 minutes, about "
+          "73 mm over the whole window) while staying inside the normal range; only the rate of change and the inconsistency with MV101/P101 reveal it."),
     "7": ("standby equipment activation", "Standby pump P102 is started together with MV201 opening "
           "(parallel pump override); overlaps attack 6."),
     "8": ("standby equipment activation", "MV303 (always in the same position in normal operation) opens "
@@ -83,7 +84,10 @@ lines = ["# Known attack catalog: SWaT.A12 (11 March 2026)", "",
          "From the iTrust A12 dataset information sheet (attack list), with the effects observed in "
          "the data (EDA report, section 4). The clock times of the attacks are deliberately not part "
          "of the knowledge base (they are in labels/A12_attack_list.csv), so that an explainer cannot "
-         "identify an attack by the time of an event; only the durations are given.", ""]
+         "identify an attack by the time of an event; only the durations are given. The windows "
+         "are the start and end times of the information sheet moved to the time of the recording (+24 min 50 s, "
+         "end +40 s), found in an earlier exploratory analysis; only attack 7 deviates (it starts when P102 is "
+         "switched on, 15:25:00 instead of 15:26:50).", ""]
 for _, r in al.iterrows():
     cat, obs = OBS[str(r.attack_id)]
     lines += [f"## A12 attack {r.attack_id}: {r['name']}",

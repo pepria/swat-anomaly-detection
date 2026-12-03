@@ -298,7 +298,7 @@
   ],
   "relevant_invariants": [
    "When P101 is ON/open (2), FIT201 is normally between 2.34 and 2.39; when P101 is OFF/closed (1), FIT201 is between 0 and 0 (effect size 12.9).",
-   "When P201 is ON/open (2), FIT201 is normally between 2.34 and 2.39; when P201 is OFF/closed (1), FIT201 is between 0 and 0 (effect size 20.6)."
+   "When P203 is ON/open (2), FIT201 is normally between 2.34 and 2.39; when P203 is OFF/closed (1), FIT201 is between 0 and 0 (effect size 20.6)."
   ],
   "recommended_checks": [
    "Check the HMI/PLC command log for who switched the equipment and whether maintenance was scheduled.",
@@ -316,7 +316,7 @@
    "04_a12_attack_catalog#2",
    "04_swat2015_attack_catalog#12",
    "05_mined_invariants#7",
-   "05_mined_invariants#4",
+   "05_mined_invariants#3",
    "01_process_overview#2"
   ],
   "confidence_raw": "medium",
@@ -353,7 +353,7 @@
   ],
   "pattern": "Activation of standby or unused equipment",
   "process_context": [
-   "\nRO permeate is stored in tank T601 (level LIT601); T602 (LIT602) is the backwash water tank.\nP601 sends product water out (back to the raw water tank or, in CrossOver mode, to WaDi), P602\nfeeds the UF backwash, P603 is a spare pump. FIT601 is the backwash flow (almost always 0 in\n2026) and FIT602 a product flow with pulse-like behaviour. LSH601/LSL601 etc. are high/low level\nswitches. Spoofing LI"
+   "\nRO permeate is stored in tank T601 (level LIT601); T602 (LIT602) is the backwash water tank.\nP601 sends product water out (back to the raw water tank or, in CrossOver mode, to WaDi), P602\nfeeds the UF backwash, P603 is the CIP (clean-in-place) pump, not a spare pump (official equipment list). FIT601 is the backwash flow (almost always 0 in\n2026) and FIT602 a product flow with pulse-like behaviour"
   ],
   "relevant_invariants": [
    "When P601 is ON/open (2), FIT602 is normally between 2.73 and 2.92; when P601 is OFF/closed (1), FIT602 is between 0.782 and 0.942 (effect size 11.8).",
@@ -408,7 +408,7 @@
   ],
   "pattern": "Sensor spoofing with an out-of-range constant value",
   "process_context": [
-   "\nWater from P1 is chemically conditioned before ultrafiltration. Dosing pumps add sodium chloride\n(NaCl, P201/P202), hydrochloric acid (HCl, P203/P204) and sodium hypochlorite (NaOCl, P205/P206);\nin each pair the first pump is duty and the second standby. P207/P208 are additional dosing\npumps (to confirm). Analysers measure conductivity (AIT201), pH (AIT202) and ORP (oxidation\nreduction potential,"
+   "\nWater from P1 is chemically conditioned before ultrafiltration. Dosing pumps add sodium chloride\n(NaCl, P201/P202), hydrochloric acid (HCl, P203/P204) and sodium hypochlorite (NaOCl, P205/P206);\nin each pair the first pump is duty and the second standby. P207/P208 are NaOCl dosing\npumps for UF cleaning (official equipment list). Analysers measure conductivity (AIT201), pH (AIT202) and ORP (oxidat"
   ],
   "relevant_invariants": [
    "When P301 is ON/open (2), DPIT301 is normally between 15.5 and 15.9; when P301 is OFF/closed (1), DPIT301 is between 2.55 and 2.67 (effect size 9.3).",
@@ -463,7 +463,7 @@
   ],
   "pattern": "Oscillating or multi-value spoofing",
   "process_context": [
-   "\nRO permeate is stored in tank T601 (level LIT601); T602 (LIT602) is the backwash water tank.\nP601 sends product water out (back to the raw water tank or, in CrossOver mode, to WaDi), P602\nfeeds the UF backwash, P603 is a spare pump. FIT601 is the backwash flow (almost always 0 in\n2026) and FIT602 a product flow with pulse-like behaviour. LSH601/LSL601 etc. are high/low level\nswitches. Spoofing LI"
+   "\nRaw water enters tank T101 through motorised valve MV101. LIT101 measures the T101 level and\nFIT101 the inflow. Pumps P101 (duty) and P102 (standby) transfer raw water to stage P2. The PLC\nopens MV101 when LIT101 is low and closes it when LIT101 is high, and runs P101 when the\ndownstream UF feed tank T301 (LIT301) needs water. In normal 2026 operation LIT101 oscillates\nbetween about 480 and 830 m"
   ],
   "relevant_invariants": [
    "When MV201 is ON/open (2), FIT201 is normally between 2.34 and 2.39; when MV201 is OFF/closed (1), FIT201 is between 0 and 0 (effect size 16.4).",
@@ -484,7 +484,7 @@
    "04_swat2015_attack_catalog#25",
    "05_mined_invariants#5",
    "05_mined_invariants#7",
-   "01_process_overview#7"
+   "01_process_overview#2"
   ],
   "confidence_raw": "medium",
   "confidence_reasons": [

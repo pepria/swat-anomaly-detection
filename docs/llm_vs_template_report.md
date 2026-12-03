@@ -165,7 +165,9 @@ Caveats:
 - The marginal-exceedance rule was added after seeing event 5, so it is not independent of the data. Its principle is simple (a spoofed value should not be 2% beyond the limit), but it should be checked on another dataset.
 - With 10 events, the thresholds are a reasonable default, not a fitted calibration. The calibrated LLM is now conservative: it says "medium" even in events 3, 4 and 9 where it was right.
 
-## 10. Note: the default catalog no longer contains attack times
+## 10. Note: the default catalog no longer contains attack times (and one later correction)
 
 The control run of section 7 used a copy of the knowledge base without the clock times. Since then the default A12 catalog (`knowledge_base/04_a12_attack_catalog.md`)
 gives durations only; the times are in `labels/A12_attack_list.csv`, which the explainer does not read. The template results do not change.
+
+After the facts of the knowledge base were checked against the raw data (`docs/review_fixes.md`, source check of the knowledge base) the description of attack 6 was corrected (about 50 mm in the first 2 minutes, 73 mm over the window, not 77 mm in 2 minutes). The retrieval for the one event that covers attacks 6 and 7 then returned attack 4 instead of attack 6 (same title), so the template's known-attack score of the window AE is 0.8 instead of 0.9; the leave-one-out score is still 0.3. The Claude outputs of `outputs/explanations/llm/` were produced before this correction.
