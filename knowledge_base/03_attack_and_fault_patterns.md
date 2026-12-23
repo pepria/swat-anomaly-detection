@@ -1,9 +1,13 @@
 # Attack and fault patterns in industrial control systems
 
 General knowledge used to interpret anomalies. Each pattern lists the typical signature in the
-data and checks an operator can do. Sources: SWaT attack lists (Goh et al. 2016; iTrust A12 info
-sheet), ICS security literature (Adepu & Mathur on SWaT invariants), standard condition
-monitoring practice.
+data and checks an operator can do. The descriptions were written by the project authors and are
+not quotations from one source. From the literature: the SWaT attack taxonomy by number of stages
+and points (SSSP, SSMP, MSSP, MSMP) and the two example attacks of Goh et al. 2016 (a level set to a
+fixed value, e.g. LIT101 to 700 mm), which the spoofing patterns build on. The signatures of the
+spoofing and actuator patterns come from the A12 attacks (iTrust A12 information sheet and the
+recording itself). Replay, drift, stuck sensor, noise and spike are generic ICS-security and
+condition-monitoring knowledge; they do not appear in Goh et al. 2016.
 
 ## Sensor spoofing with an out-of-range constant value
 
@@ -85,6 +89,7 @@ MV301-MV304 moves), CrossOver with WaDi (AIT shifts). Checks: operator log, PLC 
 ## Attack after-effects and recovery
 
 Signature: after an attack ends the plant needs minutes to return to normal (tank levels
-returning, valves cycling, pumps restarting). Some changes can persist: in SWaT A12, P401, P403
-and UV401 stayed off for the rest of the day after the first attack. Alarms during recovery are
+returning, valves cycling, pumps restarting). Some changes can persist: in SWaT A12, the NaHSO3
+dosing pump P403 stayed off for the rest of the day after the first attack (P401 and UV401 kept
+running although the three normally switch together). Alarms during recovery are
 expected and should be linked to the preceding event.
