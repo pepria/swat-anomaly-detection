@@ -15,7 +15,10 @@ a Historian that records sensor and actuator values every second. Water flows P1
 <type><stage digit><index>: LIT = level transmitter, FIT = flow transmitter, AIT = analyser
 (water quality), DPIT = differential pressure, PIT = pressure, MV = motorised valve, P = pump,
 UV = ultraviolet unit, LS/LSH/LSL = level switches (alarms). Actuator status: 1 = off/closed,
-2 = on/open, 0 = valve in transition.
+2 = on/open, 0 = valve in transition. Duty and standby roles below describe the 2026
+recordings (P301 and P401 in use, P302 and P402 never used); the equipment table of Goh et al.
+2016 (2015 plant) lists P-301 and P-401 as the backup pumps, so the roles can differ between
+recordings.
 
 ## Stage P1 raw water supply
 
@@ -30,8 +33,8 @@ MV101 stays open or LIT101 is spoofed low.
 
 Water from P1 is chemically conditioned before ultrafiltration. Dosing pumps add sodium chloride
 (NaCl, P201/P202), hydrochloric acid (HCl, P203/P204) and sodium hypochlorite (NaOCl, P205/P206);
-in each pair the first pump is duty and the second standby. P207/P208 are additional dosing
-pumps (to confirm). Analysers measure conductivity (AIT201), pH (AIT202) and ORP (oxidation
+in each pair the first pump is duty and the second standby. P207/P208 are NaOCl dosing
+pumps for UF cleaning (official equipment list). Analysers measure conductivity (AIT201), pH (AIT202) and ORP (oxidation
 reduction potential, AIT203); FIT201 is the flow through the dosing section and MV201 the valve
 to the UF feed tank T301. In normal 2026 data P202, P204, P206, P207 and P208 are always off.
 Starting standby dosing pumps changes the chemistry (the "Florida water plant" style attack in
@@ -72,7 +75,7 @@ values. Opening MV503/MV504 while closing MV501/MV502 diverts permeate.
 
 RO permeate is stored in tank T601 (level LIT601); T602 (LIT602) is the backwash water tank.
 P601 sends product water out (back to the raw water tank or, in CrossOver mode, to WaDi), P602
-feeds the UF backwash, P603 is a spare pump. FIT601 is the backwash flow (almost always 0 in
+feeds the UF backwash, P603 is the CIP (clean-in-place) pump, not a spare pump (official equipment list). FIT601 is the backwash flow (almost always 0 in
 2026) and FIT602 a product flow with pulse-like behaviour. LSH601/LSL601 etc. are high/low level
 switches. Spoofing LIT601 (for example oscillating between 100 and 1000 mm) confuses the control
 of P601/P602.

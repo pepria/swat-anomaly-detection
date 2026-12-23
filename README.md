@@ -169,8 +169,8 @@ their effect on the results are in [docs/review_fixes.md](docs/review_fixes.md).
 - A12 has only 11 attacks (1 day); the 2015 benchmark gives statistical weight. The configuration
   (A11+A10, noAIT) and the hyper-parameters (rule margin, acknowledgement time, smoothing windows)
   were chosen by looking at A12, so the A12 numbers are optimistic.
-- After A12 attack #1 the dechlorination pumps (P401/P403/UV401) stay off for the rest of the
-  day, so "normal" points between later attacks are not truly normal.
+- After A12 attack #1 the NaHSO3 dosing pump P403 stays off for the rest of the day (P401 and UV401 keep running although the three normally switch together),
+  so "normal" points between later attacks are not truly normal.
 - The explanation heuristics were designed knowing the A12 attack types; the synthetic
   injections are the less biased check. The A12 attack catalog is part of the knowledge base, so
   "known attack" matching on A12 is optimistic; a leave-one-out variant is reported too (0.3-0.5,

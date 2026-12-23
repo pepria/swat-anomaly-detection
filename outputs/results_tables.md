@@ -175,27 +175,10 @@ Mean: target_in_top3 0.50, target_in_top3_or_rules 0.90, category_correct 0.70, 
 |           3 | LSLL203,LSH601,P205  | True             | True                      | standby_activation     | standby_activation    | True                   | True                     |
 |           4 | LIT101,LIT301,LIT401 | True             | True                      | spoof_out_of_range     | spoof_out_of_range    | True                   | False                    |
 |           5 | MV501,LSLL203,PIT501 | True             | True                      | spoof_out_of_range     | actuator_manipulation | True                   | True                     |
-|           6 | LIT301,LIT401,LIT101 | True             | True                      | standby_activation     | drift_or_inrange      | True                   | False                    |
+|           6 | LIT301,LIT401,LIT101 | True             | True                      | standby_activation     | drift_or_inrange      | False                  | False                    |
 |           7 | LIT301,LIT401,LIT101 | False            | True                      | standby_activation     | standby_activation    | False                  | False                    |
 |           8 | LSLL203,MV501,P501   | False            | True                      | standby_activation     | standby_activation    | True                   | False                    |
 |           9 | DPIT301,FIT301,P301  | True             | True                      | spoof_out_of_range     | spoof_out_of_range    | True                   | False                    |
 |          10 | LIT601,PIT503,MV201  | True             | True                      | oscillation            | oscillation           | True                   | False                    |
 
-Mean: target_in_top3 0.70, target_in_top3_or_rules 0.90, category_correct 0.70, known_attack_correct 0.90, loo_top1_same_category 0.30
-
-## Explanation quality: llm_notime_a12_A11-A10_noAIT__WinAE
-
-|   attack_id | top3_contributors      | target_in_top3   | target_in_top3_or_rules   | predicted_category     | true_category         | known_attack_correct   | loo_top1_same_category   |
-|------------:|:-----------------------|:-----------------|:--------------------------|:-----------------------|:----------------------|:-----------------------|:-------------------------|
-|           1 | MV501,LSLL203,LIT602   | True             | True                      | actuator_manipulation  | actuator_manipulation | True                   | True                     |
-|           2 | FIT201,FIT101,P101     | True             | True                      | out_of_range_excursion | actuator_manipulation | True                   | False                    |
-|           3 | LSH601,P205,P201       | True             | True                      | standby_activation     | standby_activation    | True                   | True                     |
-|           4 | LIT101,LIT301,FIT101   | True             | True                      | spoof_out_of_range     | spoof_out_of_range    | True                   | True                     |
-|           5 | MV501,FIT504,LSLL203   | True             | True                      | spoof_out_of_range     | actuator_manipulation | False                  | False                    |
-|           6 | LIT301,LIT401,P205     | False            | False                     | standby_activation     | drift_or_inrange      | False                  | False                    |
-|           7 | LIT301,LIT401,P205     | False            | True                      | standby_activation     | standby_activation    | True                   | True                     |
-|           8 | LIT301,DPIT301,LSLL203 | False            | True                      | standby_activation     | standby_activation    | True                   | False                    |
-|           9 | DPIT301,FIT301,P301    | True             | True                      | spoof_out_of_range     | spoof_out_of_range    | True                   | True                     |
-|          10 | LIT601,MV201,FIT201    | True             | True                      | oscillation            | oscillation           | True                   | False                    |
-
-Mean: target_in_top3 0.70, target_in_top3_or_rules 0.90, category_correct 0.70, known_attack_correct 0.80, loo_top1_same_category 0.50
+Mean: target_in_top3 0.70, target_in_top3_or_rules 0.90, category_correct 0.70, known_attack_correct 0.80, loo_top1_same_category 0.30
