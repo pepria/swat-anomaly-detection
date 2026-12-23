@@ -301,12 +301,13 @@ def md_safe(x) -> str:
     * every markdown special character escaped, so no emphasis, no inline or reference-style links or images (a reference
       definition ``[p]: url`` needs an unescaped bracket) and no table cells;
     * a leading ``-``, ``+`` or ``1.`` is escaped (it would start a list);
-    * URLs and ``www.`` addresses are broken, because many renderers turn a bare address into a link."""
+    * URLs, ``www.`` addresses and e-mail addresses are broken, because many renderers turn a bare address into a link."""
     t = " ".join(str(x).split())
     t = t.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
     t = _MD_SPECIAL.sub(r"\\\1", t)
     t = _URL.sub(lambda m: m.group(1) + ":&#47;&#47;", t)
     t = _WWW.sub("www&#46;", t)
+    t = t.replace("@", "&#64;")                       # no e-mail auto-link (GitHub renders admin@host as a mailto link)
     t = re.sub(r"^(\d+)([.)])(\s)", r"\1\\\2\3", t)      # "1. text" would start an ordered list
     if t[:1] in "-+":
         t = "\\" + t                                      # "- text" would start a list

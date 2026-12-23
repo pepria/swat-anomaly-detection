@@ -210,6 +210,7 @@ def test_md_safe_gives_one_harmless_line():
     unescaped = re.sub(r"&#\d+;", "", re.sub(r"\\.", "", t))        # remove escaped characters and our entities
     assert not set("[]*_#|~") & set(unescaped)                       # no markdown syntax is left active
     assert "://" not in t and "www." not in t                        # no bare address for an auto-linker
+    assert "@" not in md_safe("write to admin@evil.example")          # no e-mail auto-link
     assert md_safe("1. start") == "1\\. start" and md_safe("- start") == "\\- start"
     assert md_safe("FIT504 0.07 to 0.072") == "FIT504 0.07 to 0.072"  # plain text stays readable
 
